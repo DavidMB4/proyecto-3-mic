@@ -3,6 +3,7 @@ import 'screens/catalogo_screen.dart';
 import 'screens/recomendador_screen.dart';
 import 'screens/consulta_folio_screen.dart';
 import 'screens/asistente_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const RentasApp());
@@ -16,89 +17,103 @@ class RentasApp extends StatelessWidget {
     return MaterialApp(
       title: 'Renta de Herramientas',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFF96302),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: const Color(0xFFFBF8F3),
-        useMaterial3: true,
-      ),
+      theme: AppTema.claro(),
       home: const MainNavigationScreen(),
     );
   }
 }
 
-class MainNavigationScreen extends StatelessWidget {
+class _Destino {
+  final String etiqueta;
+  final IconData icono;
+  const _Destino(this.etiqueta, this.icono);
+}
+
+const _destinos = [
+  _Destino('Recomendador', Icons.build_outlined),
+  _Destino('Catálogo', Icons.view_list_outlined),
+  _Destino('Buscar Folio', Icons.receipt_long_outlined),
+  _Destino('Asistente', Icons.chat_bubble_outline),
+];
+
+class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
   @override
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  int _indice = 0;
+
+  // IndexedStack conserva el estado de cada pestaña al cambiar de una a otra.
+  static const _pantallas = [
+    RecomendadorScreen(),
+    CatalogoScreen(),
+    ConsultaFolioScreen(),
+    AsistenteScreen(),
+  ];
+
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: const Color(0xFFF96302),
-          foregroundColor: Colors.white,
-          elevation: 1,
-          title: const Text(
-            'Renta de Herramientas',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(56),
-            child: Container(
-              width: double.infinity,
-              color: Colors.white,
-              child: TabBar(
-                dividerColor: Colors.transparent,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicator: const BoxDecoration(
-                  color: Color(0xFFF5F2EB),
-                  border: Border(
-                    bottom: BorderSide(
-                      color: Color(0xFFF96302),
-                      width: 3.0,
-                    ),
-                  ),
-                ),
-                labelColor: const Color(0xFFF96302),
-                labelStyle: const TextStyle(fontWeight: FontWeight.bold),
-                unselectedLabelColor: const Color(0xFF1E293B),
-                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
-                tabs: const [
-                  Tab(
-                    icon: Icon(Icons.psychology_outlined, size: 20),
-                    text: 'Recomendador',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.handyman_outlined, size: 20),
-                    text: 'Catálogo',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.receipt_long_outlined, size: 20),
-                    text: 'Buscar Folio',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.chat_outlined, size: 20),
-                    text: 'Asistente',
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        body: const SelectionArea(
-          child: TabBarView(
-            children: [
-              RecomendadorScreen(),
-              CatalogoScreen(),
-              ConsultaFolioScreen(),
-              AsistenteScreen(),
-            ],
+    final ancho = MediaQuery.sizeOf(context).width >= 900;
+
+    final cuerpo = SelectionArea(
+      child: IndexedStack(index: _indice, children: _pantallas),
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 60,
+        titleSpacing: 20,
+        title: const Text('Renta de Herramientas'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(3),
+          child: ColoredBox(
+            color: AppColores.naranja,
+            child: SizedBox(height: 3, width: double.infinity),
           ),
         ),
       ),
+      body: ancho
+          ? Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _indice,
+                  onDestinationSelected: (i) => setState(() => _indice = i),
+                  labelType: NavigationRailLabelType.all,
+                  minWidth: 92,
+                  destinations: [
+                    for (final d in _destinos)
+                      NavigationRailDestination(
+                        icon: Icon(d.icono),
+                        label: Text(d.etiqueta),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: cuerpo),
+              ],
+            )
+          : cuerpo,
+      bottomNavigationBar: ancho
+          ? null
+          : DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AppColores.borde)),
+              ),
+              child: NavigationBar(
+                selectedIndex: _indice,
+                onDestinationSelected: (i) => setState(() => _indice = i),
+                destinations: [
+                  for (final d in _destinos)
+                    NavigationDestination(
+                      icon: Icon(d.icono),
+                      label: d.etiqueta,
+                    ),
+                ],
+              ),
+            ),
     );
   }
 }

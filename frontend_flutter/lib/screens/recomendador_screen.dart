@@ -2,10 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/recomendacion.dart';
 import '../models/renta.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/imagen_herramienta.dart';
+import '../widgets/ui.dart';
 
 class RecomendadorScreen extends StatefulWidget {
   const RecomendadorScreen({super.key});
@@ -58,8 +61,11 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
   int _duracionDias = 2;
   String _experiencia = 'intermedio';
 
-  final TextEditingController _diasController = TextEditingController(text: '2');
+  final TextEditingController _diasController =
+      TextEditingController(text: '2');
   final TextEditingController _clienteController = TextEditingController();
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _claveResultado = GlobalKey();
 
   bool _cargando = false;
   Recomendacion? _recomendacion;
@@ -79,6 +85,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
   void dispose() {
     _diasController.dispose();
     _clienteController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -169,6 +176,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
         _recomendacion = res;
         _cargando = false;
       });
+      _mostrarResultado();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -214,6 +222,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
         _rentaRegistrada = renta;
         _cargando = false;
       });
+      if (_scroll.hasClients) _scroll.jumpTo(0);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -223,51 +232,62 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
     }
   }
 
+  // Lleva la vista a la tarjeta de resultado para que no quede debajo del formulario.
+  void _mostrarResultado() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _claveResultado.currentContext;
+      if (ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  void _cambiarDias(int delta) {
+    final actual = int.tryParse(_diasController.text.trim()) ?? _duracionDias;
+    final nuevo = (actual + delta).clamp(1, 30);
+    setState(() {
+      _diasController.text = '$nuevo';
+      _errorDias = null;
+      _recomendacion = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SelectionArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: _rentaRegistrada != null
-                  ? _construirVistaExitoRenta()
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _construirFormularioTrabajo(),
+      backgroundColor: Colors.transparent,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            child: _rentaRegistrada != null
+                ? _construirVistaExitoRenta()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _construirFormularioTrabajo(),
+                      const SizedBox(height: 16),
+                      if (_cargando && _recomendacion == null)
+                        const _TarjetaCargando(),
+                      if (_error.isNotEmpty) ...[
+                        Aviso.error(_error.replaceFirst('Exception: ', '')),
                         const SizedBox(height: 16),
-                        if (_cargando)
-                          const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: CircularProgressIndicator(),
-                            ),
-                          ),
-                        if (_error.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.red.shade50,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.red.shade200),
-                            ),
-                            child: Text(
-                              _error.replaceFirst('Exception: ', ''),
-                              style: TextStyle(color: Colors.red.shade800),
-                            ),
-                          ),
-                        if (_recomendacion != null) ...[
-                          _construirTarjetaRecomendacion(),
-                          const SizedBox(height: 16),
-                          if (_recomendacion!.herramientaId != null && _recomendacion!.stock > 0)
-                            _construirFormularioConfirmacion(),
-                        ],
                       ],
-                    ),
-            ),
+                      if (_recomendacion != null) ...[
+                        _construirTarjetaRecomendacion(),
+                        const SizedBox(height: 16),
+                        if (_recomendacion!.herramientaId != null &&
+                            _recomendacion!.stock > 0)
+                          _construirFormularioConfirmacion(),
+                      ],
+                    ],
+                  ),
           ),
         ),
       ),
@@ -276,158 +296,129 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
 
   Widget _construirFormularioTrabajo() {
     final subcategorias = _subcategoriasActuales();
+    final bloqueado = _cargando;
 
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '1. Describe tu trabajo',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            const TituloSeccion(
+              titulo: '1. ¿Qué trabajo vas a hacer?',
+              subtitulo:
+                  'Con estos datos el modelo elige qué herramienta rentarte.',
+            ),
+            const SizedBox(height: 20),
+            const EtiquetaCampo('Categoría'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _categorias.map((c) {
+                final slug = c['slug'] as String;
+                return ChoiceChip(
+                  label: Text(c['nombre'] as String),
+                  selected: slug == _categoria,
+                  showCheckmark: false,
+                  onSelected: bloqueado
+                      ? null
+                      : (_) => setState(() {
+                            _categoria = slug;
+                            final nuevasSubs = _subcategoriasActuales();
+                            if (nuevasSubs.isNotEmpty) {
+                              _subcategoria =
+                                  nuevasSubs.first['slug'] as String;
+                            }
+                            _recomendacion = null;
+                          }),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 18),
+            const EtiquetaCampo('Tipo de herramienta'),
+            if (subcategorias.isEmpty)
+              const Text('No hay subcategorías para esta categoría.',
+                  style: TextStyle(color: AppColores.textoSecundario))
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: subcategorias.map((s) {
+                  final slug = s['slug'] as String;
+                  return ChoiceChip(
+                    label: Text(s['nombre'] as String),
+                    selected: slug == _subcategoria,
+                    showCheckmark: false,
+                    onSelected: bloqueado
+                        ? null
+                        : (_) => setState(() {
+                              _subcategoria = slug;
+                              _recomendacion = null;
+                            }),
+                  );
+                }).toList(),
+              ),
+            const SizedBox(height: 18),
+            const EtiquetaCampo('Intensidad del trabajo'),
+            ..._opciones(
+              valor: _intensidad,
+              alCambiar: (v) => _intensidad = v,
+              opciones: const [
+                ('ligero', 'Ligero', 'un arreglo puntual en casa'),
+                ('medio', 'Medio', 'remodelación o uso moderado'),
+                ('pesado', 'Pesado', 'obra ruda o uso continuo'),
+              ],
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _categoria,
-              decoration: const InputDecoration(
-                labelText: 'Categoría',
-                border: OutlineInputBorder(),
-              ),
-              items: _categorias
-                  .map((c) => DropdownMenuItem<String>(
-                        value: c['slug'] as String,
-                        child: Text(c['nombre'] as String),
-                      ))
-                  .toList(),
-              onChanged: _cargando ? null : (val) {
-                if (val == null) return;
-                setState(() {
-                  _categoria = val;
-                  final nuevasSubs = _subcategoriasActuales();
-                  if (nuevasSubs.isNotEmpty) {
-                    _subcategoria = nuevasSubs.first['slug'] as String;
-                  }
-                  _recomendacion = null;
-                });
-              },
+            const EtiquetaCampo('Lugar de trabajo'),
+            ..._opciones(
+              valor: _areaTrabajo,
+              alCambiar: (v) => _areaTrabajo = v,
+              opciones: const [
+                (
+                  'interior_cerrado',
+                  'Interior cerrado',
+                  'con enchufe y poca ventilación'
+                ),
+                (
+                  'exterior_abierto',
+                  'Exterior abierto',
+                  'con enchufe y buena ventilación'
+                ),
+                (
+                  'sin_corriente',
+                  'Sin toma de corriente',
+                  'en altura o terreno abierto'
+                ),
+              ],
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: subcategorias.isEmpty ? null : _subcategoria,
-              decoration: const InputDecoration(
-                labelText: 'Subcategoría (tipo de herramienta)',
-                border: OutlineInputBorder(),
-              ),
-              items: subcategorias
-                  .map((s) => DropdownMenuItem<String>(
-                        value: s['slug'] as String,
-                        child: Text(s['nombre'] as String),
-                      ))
-                  .toList(),
-              onChanged: _cargando ? null : (val) {
-                if (val != null) {
-                  setState(() {
-                    _subcategoria = val;
-                    _recomendacion = null;
-                  });
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final dias = _campoDias();
+                final experiencia = _campoExperiencia();
+                if (constraints.maxWidth < 520) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [dias, const SizedBox(height: 18), experiencia],
+                  );
                 }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 200, child: dias),
+                    const SizedBox(width: 20),
+                    Expanded(child: experiencia),
+                  ],
+                );
               },
             ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _intensidad,
-              decoration: const InputDecoration(
-                labelText: 'Intensidad / carga del trabajo',
-                border: OutlineInputBorder(),
-              ),
-              items: const [
-                DropdownMenuItem(value: 'ligero', child: Text('Ligero (arreglo puntual en casa)')),
-                DropdownMenuItem(value: 'medio', child: Text('Medio (remodelación / uso moderado)')),
-                DropdownMenuItem(value: 'pesado', child: Text('Pesado (obra ruda / uso continuo)')),
-              ],
-              onChanged: _cargando ? null : (val) => setState(() {
-                _intensidad = val!;
-                _recomendacion = null;
-              }),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _areaTrabajo,
-              decoration: const InputDecoration(
-                labelText: 'Condición del lugar',
-                border: OutlineInputBorder(),
-              ),
-              items: const [
-                DropdownMenuItem(value: 'interior_cerrado', child: Text('Interior cerrado (con enchufe, poca ventilación)')),
-                DropdownMenuItem(value: 'exterior_abierto', child: Text('Exterior abierto (con enchufe y ventilación)')),
-                DropdownMenuItem(value: 'sin_corriente', child: Text('Sin toma de corriente (altura / terreno abierto)')),
-              ],
-              onChanged: _cargando ? null : (val) => setState(() {
-                _areaTrabajo = val!;
-                _recomendacion = null;
-              }),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _diasController,
-                    enabled: !_cargando,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: 'Días de renta (1-30)',
-                      border: const OutlineInputBorder(),
-                      errorText: _errorDias,
-                    ),
-                    onChanged: (_) => setState(() {
-                      _errorDias = null;
-                      _recomendacion = null;
-                    }),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: _experiencia,
-                    decoration: const InputDecoration(
-                      labelText: 'Tu experiencia',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'principiante', child: Text('Principiante')),
-                      DropdownMenuItem(value: 'intermedio', child: Text('Intermedio')),
-                      DropdownMenuItem(value: 'profesional', child: Text('Profesional')),
-                    ],
-                    onChanged: _cargando ? null : (val) => setState(() {
-                      _experiencia = val!;
-                      _recomendacion = null;
-                    }),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.auto_awesome),
-                label: const Text('Consultar recomendación'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: const Color(0xFFF96302),
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: _cargando || subcategorias.isEmpty ? null : _pedirRecomendacion,
-              ),
+            const SizedBox(height: 22),
+            FilledButton(
+              onPressed: _cargando || subcategorias.isEmpty
+                  ? null
+                  : _pedirRecomendacion,
+              child: const Text('Consultar recomendación'),
             ),
           ],
         ),
@@ -435,136 +426,275 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
     );
   }
 
+  List<Widget> _opciones({
+    required String valor,
+    required void Function(String) alCambiar,
+    required List<(String, String, String)> opciones,
+  }) {
+    return [
+      for (final (clave, titulo, descripcion) in opciones)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: TarjetaOpcion(
+            titulo: titulo,
+            descripcion: descripcion,
+            seleccionada: valor == clave,
+            onTap: _cargando
+                ? null
+                : () => setState(() {
+                      alCambiar(clave);
+                      _recomendacion = null;
+                    }),
+          ),
+        ),
+    ];
+  }
+
+  Widget _campoDias() {
+    Widget boton(IconData icono, int delta, String tip) => IconButton.outlined(
+          tooltip: tip,
+          onPressed: _cargando ? null : () => _cambiarDias(delta),
+          icon: Icon(icono, size: 18),
+          style: IconButton.styleFrom(
+            foregroundColor: AppColores.texto,
+            side: const BorderSide(color: AppColores.borde),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            minimumSize: const Size(48, 50),
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const EtiquetaCampo('Días de renta'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            boton(Icons.remove, -1, 'Un día menos'),
+            const SizedBox(width: 6),
+            Expanded(
+              child: TextField(
+                controller: _diasController,
+                enabled: !_cargando,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                decoration: InputDecoration(
+                  hintText: '1-30',
+                  errorText: _errorDias,
+                  errorMaxLines: 2,
+                ),
+                onChanged: (_) => setState(() {
+                  _errorDias = null;
+                  _recomendacion = null;
+                }),
+              ),
+            ),
+            const SizedBox(width: 6),
+            boton(Icons.add, 1, 'Un día más'),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _campoExperiencia() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const EtiquetaCampo('Tu experiencia'),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: AppColores.texto,
+              selectedForegroundColor: Colors.white,
+              side: const BorderSide(color: AppColores.borde),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            segments: const [
+              ButtonSegment(value: 'principiante', label: Text('Principiante')),
+              ButtonSegment(value: 'intermedio', label: Text('Intermedio')),
+              ButtonSegment(value: 'profesional', label: Text('Profesional')),
+            ],
+            selected: {_experiencia},
+            onSelectionChanged: _cargando
+                ? null
+                : (s) => setState(() {
+                      _experiencia = s.first;
+                      _recomendacion = null;
+                    }),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _construirTarjetaRecomendacion() {
     final rec = _recomendacion!;
     final sinStock = rec.herramientaId == null || rec.stock <= 0;
+    final confianza = '${(rec.confianza * 100).toInt()} %';
+
+    final detalles = <String>[
+      rec.marca,
+      rec.gama,
+      rec.potencia,
+      rec.alimentacion
+    ].where((s) => s.isNotEmpty).toList();
 
     return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: sinStock
-          ? Colors.red.shade50
-          : (rec.corregidoPorReglas ? Colors.amber.shade50 : Colors.green.shade50),
+      key: _claveResultado,
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              sinStock ? 'No hay stock en este tipo' : 'Recomendación',
+              style: const TextStyle(
+                  fontSize: 15, color: AppColores.textoSecundario),
+            ),
+            const SizedBox(height: 10),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  sinStock
-                      ? 'Sin stock en esta subcategoría'
-                      : (rec.corregidoPorReglas
-                          ? 'Ajustado por Seguridad / Stock'
-                          : 'Sugerencia Directa de IA'),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: sinStock
-                        ? Colors.red.shade900
-                        : (rec.corregidoPorReglas ? Colors.amber.shade900 : Colors.green.shade900),
+                if (!sinStock) ...[
+                  ImagenHerramienta(
+                      assetPath: rec.assetImagen, size: 104, borderRadius: 6),
+                  const SizedBox(width: 16),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        rec.eleccion,
+                        style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            height: 1.15),
+                      ),
+                      if (!sinStock && detalles.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          detalles.join(' · '),
+                          style: const TextStyle(
+                              fontSize: 14.5,
+                              color: AppColores.textoSecundario),
+                        ),
+                      ],
+                      if (!sinStock) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 4,
+                          children: [
+                            InsigniaStock(stock: rec.stock),
+                            if (rec.nivelRiesgo.isNotEmpty)
+                              InsigniaRiesgo(nivel: rec.nivelRiesgo),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-                Chip(
-                  label: Text('${(rec.confianza * 100).toInt()}% confianza'),
-                  backgroundColor: Colors.white,
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final infoPrincipal = Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      rec.eleccion,
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                    ),
-                    if (!sinStock) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        '${rec.marca} · ${rec.gama} · ${rec.potencia} · ${rec.alimentacion}',
-                        style: TextStyle(fontSize: 13, color: Colors.grey.shade800, fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Riesgo: ${rec.nivelRiesgo} | Stock: ${rec.stock} ud(s) | \$${rec.precioDia.toStringAsFixed(0)}/día | Depósito: \$${rec.depositoGarantia.toStringAsFixed(0)}',
-                        style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'EPP requerido/incluido: ${rec.eppRequerido}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ],
-                );
-
-                if (sinStock) return infoPrincipal;
-
-                if (constraints.maxWidth >= 500) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ImagenHerramienta(assetPath: rec.assetImagen, size: 124, borderRadius: 12),
-                      const SizedBox(width: 16),
-                      Expanded(child: infoPrincipal),
-                    ],
-                  );
-                }
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: ImagenHerramienta(assetPath: rec.assetImagen, size: 140, borderRadius: 12),
-                    ),
-                    const SizedBox(height: 12),
-                    infoPrincipal,
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-            Text(rec.motivo, style: const TextStyle(fontSize: 14)),
-            if (rec.corregidoPorReglas && rec.preferidoPorModelo.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                '(El modelo originalmente prefirió: ${rec.preferidoPorModelo})',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontStyle: FontStyle.italic),
+            if (!sinStock) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  _Cifra(etiqueta: 'Por día', valor: dinero(rec.precioDia)),
+                  _Cifra(
+                      etiqueta: 'Depósito',
+                      valor: dinero(rec.depositoGarantia)),
+                  _Cifra(
+                      etiqueta: 'Por $_duracionDias día(s)',
+                      valor: dinero(rec.precioDia * _duracionDias)),
+                ],
               ),
             ],
-            const Divider(height: 24),
-            const Text(
-              'Ranking de alternativas en esta subcategoría:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            ),
-            const SizedBox(height: 6),
-            ...rec.ranking.map((item) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      if (item.herramientaId > 0) ...[
-                        ImagenHerramienta(assetPath: item.assetImagen, size: 34, borderRadius: 6),
-                        const SizedBox(width: 10),
-                      ],
-                      Expanded(
-                        child: Text(
-                          '${item.opcion} (Stock: ${item.stock}, \$${item.precioDia.toStringAsFixed(0)}/d)',
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      ),
-                      Text(
-                        '${(item.confianza * 100).toInt()}%',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                )),
+            const Divider(height: 28),
+            FilaDato('Confianza del modelo', confianza),
+            if (rec.corregidoPorReglas)
+              FilaDato(
+                'Ajustado por reglas',
+                rec.preferidoPorModelo.isNotEmpty
+                    ? 'Sí (prefería ${rec.preferidoPorModelo})'
+                    : 'Sí',
+                colorValor: AppColores.alerta,
+              ),
+            if (rec.eppRequerido.isNotEmpty)
+              FilaDato('Equipo de protección', rec.eppRequerido),
+            if (rec.motivo.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                rec.motivo,
+                style: const TextStyle(
+                    fontSize: 14.5,
+                    height: 1.4,
+                    color: AppColores.textoSecundario),
+              ),
+            ],
+            if (rec.ranking.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              const Text(
+                'Otras opciones que evaluó',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+              ),
+              const SizedBox(height: 4),
+              ...rec.ranking.map(_filaRanking),
+            ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _filaRanking(ElementoRanking item) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColores.borde)),
+      ),
+      child: Row(
+        children: [
+          if (item.herramientaId > 0) ...[
+            ImagenHerramienta(
+                assetPath: item.assetImagen, size: 40, borderRadius: 4),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.opcion,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  '${item.stock <= 0 ? 'Agotada' : '${item.stock} en stock'} · ${dinero(item.precioDia)}/día',
+                  style: const TextStyle(
+                      fontSize: 13.5, color: AppColores.textoSecundario),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${(item.confianza * 100).toInt()} %',
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -574,55 +704,52 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
     final totalEstimado = rec.precioDia * _duracionDias;
 
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(18),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              '2. Confirmar apartado para recoger en sucursal',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Total $_duracionDias día(s): \$${totalEstimado.toStringAsFixed(2)} MXN + Depósito reembolsable en sucursal: \$${rec.depositoGarantia.toStringAsFixed(2)} MXN',
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+            const TituloSeccion(
+              titulo: '2. Aparta y recoge en sucursal',
+              subtitulo:
+                  'Pagas al recoger. El depósito se te devuelve al regresar el equipo.',
             ),
             const SizedBox(height: 12),
+            FilaDato(
+              '${dinero(rec.precioDia, decimales: 2)} × $_duracionDias día(s)',
+              '${dinero(totalEstimado, decimales: 2)} MXN',
+            ),
+            FilaDato('Depósito reembolsable',
+                '${dinero(rec.depositoGarantia, decimales: 2)} MXN'),
+            const Divider(height: 14),
+            FilaDato(
+              'Pagas en sucursal',
+              '${dinero(totalEstimado + rec.depositoGarantia, decimales: 2)} MXN',
+              resaltado: true,
+            ),
+            const SizedBox(height: 16),
             TextField(
               controller: _clienteController,
               enabled: !_cargando,
+              textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: 'Tu nombre completo',
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.person),
                 errorText: _errorCliente,
               ),
               onChanged: (_) {
-                if (_errorCliente != null) setState(() => _errorCliente = null);
+                if (_errorCliente != null) {
+                  setState(() => _errorCliente = null);
+                }
               },
             ),
             const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: _cargando
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.shopping_bag_outlined),
-                label: Text(_cargando ? 'Apartando herramienta...' : 'Confirmar apartado'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: const Color(0xFFF96302),
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: (_cargando || _rentaRegistrada != null) ? null : _confirmarRenta,
-              ),
+            FilledButton(
+              onPressed: (_cargando || _rentaRegistrada != null)
+                  ? null
+                  : _confirmarRenta,
+              child: Text(_cargando
+                  ? 'Apartando herramienta...'
+                  : 'Confirmar apartado'),
             ),
           ],
         ),
@@ -632,122 +759,167 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
 
   Widget _construirVistaExitoRenta() {
     final renta = _rentaRegistrada!;
-    return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: Colors.green.shade50,
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Icon(Icons.check_circle, size: 64, color: Colors.green.shade700),
-            const SizedBox(height: 12),
-            const Text(
-              '¡Apartado Confirmado!',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Presenta este folio en sucursal para pagar y recoger tu equipo:',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade700),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.green.shade300),
-              ),
-              child: Column(
-                children: [
-                  const Text('FOLIO DE APARTADO', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                  const SizedBox(height: 4),
-                  SelectableText(
-                    renta.codigoFolio,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFFF96302),
-                    ),
-                  ),
-                  Text('Registro #${renta.folio}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-                  const SizedBox(height: 12),
-                  ImagenHerramienta(assetPath: renta.assetImagen, size: 96, borderRadius: 10),
-                  const Divider(height: 24),
-                  _filaDetalleTicket('Cliente:', renta.cliente),
-                  const SizedBox(height: 8),
-                  _filaDetalleTicket('Herramienta:', '${renta.herramienta} (${renta.marca})'),
-                  const SizedBox(height: 8),
-                  _filaDetalleTicket('EPP incluido:', renta.eppRequerido),
-                  const SizedBox(height: 8),
-                  _filaDetalleTicket('Duración:', '${renta.duracionDias} día(s)'),
-                  const SizedBox(height: 8),
-                  _filaDetalleTicket('Depósito sucursal:', '\$${renta.depositoGarantia.toStringAsFixed(2)} MXN'),
-                  const SizedBox(height: 8),
-                  _filaDetalleTicket('Estado:', renta.estado, esEstado: true),
-                  const Divider(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Total renta:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      Text(
-                        '\$${renta.costoTotal.toStringAsFixed(2)} MXN',
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.blue),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.add_circle_outline),
-                label: const Text('Hacer otra consulta / apartado'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: const Color(0xFFF96302),
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _rentaRegistrada = null;
-                    _recomendacion = null;
-                    _clienteController.clear();
-                    _error = '';
-                  });
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _filaDetalleTicket(String label, String valor, {bool esEstado = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w500)),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            valor,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: esEstado ? Colors.green.shade700 : Colors.black87,
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.check, color: AppColores.exito, size: 22),
+                    SizedBox(width: 6),
+                    Text(
+                      '¡Apartado Confirmado!',
+                      style:
+                          TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Presenta este folio en sucursal para pagar y recoger tu equipo.',
+                  style: TextStyle(
+                      fontSize: 15, color: AppColores.textoSecundario),
+                ),
+                const LineaPunteada(),
+                const Text('Folio',
+                    style: TextStyle(
+                        fontSize: 14, color: AppColores.textoSecundario)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          renta.codigoFolio,
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Copiar folio',
+                      onPressed: () {
+                        Clipboard.setData(
+                            ClipboardData(text: renta.codigoFolio));
+                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                          const SnackBar(content: Text('Folio copiado')),
+                        );
+                      },
+                      icon: const Icon(Icons.copy, size: 18),
+                    ),
+                  ],
+                ),
+                Text('Registro #${renta.folio} · ${renta.estado}',
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColores.textoSecundario)),
+                const LineaPunteada(),
+                Row(
+                  children: [
+                    ImagenHerramienta(
+                        assetPath: renta.assetImagen,
+                        size: 56,
+                        borderRadius: 4),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        renta.marca.isEmpty
+                            ? renta.herramienta
+                            : '${renta.herramienta} (${renta.marca})',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                FilaDato('Cliente', renta.cliente),
+                FilaDato('Duración', '${renta.duracionDias} día(s)'),
+                if (renta.eppRequerido.isNotEmpty)
+                  FilaDato('EPP incluido', renta.eppRequerido),
+                FilaDato('Depósito en sucursal',
+                    '${dinero(renta.depositoGarantia, decimales: 2)} MXN'),
+                const LineaPunteada(),
+                FilaDato(
+                  'Total renta',
+                  '${dinero(renta.costoTotal, decimales: 2)} MXN',
+                  resaltado: true,
+                ),
+              ],
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            'En sucursal: muestra el folio y una identificación oficial, paga la renta y deja el depósito. '
+            'Te lo regresamos cuando devuelvas el equipo.',
+            style: TextStyle(
+                fontSize: 14.5, height: 1.4, color: AppColores.textoSecundario),
+          ),
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton(
+          onPressed: () {
+            setState(() {
+              _rentaRegistrada = null;
+              _recomendacion = null;
+              _clienteController.clear();
+              _error = '';
+            });
+          },
+          child: const Text('Hacer otra consulta / apartado'),
+        ),
       ],
+    );
+  }
+}
+
+class _Cifra extends StatelessWidget {
+  final String etiqueta;
+  final String valor;
+  const _Cifra({required this.etiqueta, required this.valor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(etiqueta,
+              style: const TextStyle(
+                  fontSize: 13.5, color: AppColores.textoSecundario)),
+          Text(valor,
+              style:
+                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+}
+
+class _TarjetaCargando extends StatelessWidget {
+  const _TarjetaCargando();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2.4)),
+      ),
     );
   }
 }

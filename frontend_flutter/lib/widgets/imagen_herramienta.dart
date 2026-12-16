@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class ImagenHerramienta extends StatelessWidget {
   final String assetPath;
   final double size;
   final double borderRadius;
   final Color fallbackColor;
+  final Color fondo;
 
   const ImagenHerramienta({
     super.key,
     required this.assetPath,
     this.size = 64,
-    this.borderRadius = 10,
-    this.fallbackColor = const Color(0xFFF96302),
+    this.borderRadius = 12,
+    this.fallbackColor = AppColores.naranja,
+    this.fondo = const Color(0xFFF3F1ED),
   });
 
   @override
@@ -19,20 +22,20 @@ class ImagenHerramienta extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      padding: EdgeInsets.all(size * 0.06),
+      padding: EdgeInsets.all(size * 0.08),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: fondo,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: Colors.grey.shade300),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius - 2),
+        borderRadius:
+            BorderRadius.circular((borderRadius - 4).clamp(0, 999).toDouble()),
         child: Image.asset(
           assetPath,
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => Icon(
-            Icons.build,
-            size: size * 0.45,
+            Icons.handyman_outlined,
+            size: size * 0.42,
             color: fallbackColor,
           ),
         ),
