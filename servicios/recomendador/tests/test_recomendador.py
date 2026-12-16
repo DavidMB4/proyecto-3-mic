@@ -7,6 +7,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 from fastapi.testclient import TestClient
@@ -110,6 +111,33 @@ class RecomendadorApiTests(unittest.TestCase):
         res = self.recomendar(categoria="construccion")
         self.assertEqual(res.status_code, 400)
         self.assertIn("error", res.json())
+
+    def test_normaliza_experiencia_antes_de_aplicar_reglas(self):
+        solicitud = dict(categoria="construccion", subcategoria="demolicion", intensidad="pesado",
+                         area_trabajo="exterior_abierto", duracion_dias=3)
+        esperado = self.recomendar(**solicitud, experiencia_usuario="principiante").json()
+        res = self.recomendar(**solicitud, experiencia_usuario="  Principiante ")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json(), esperado)
+        self.assertNotEqual(res.json()["nivel_riesgo"], "Alto")
+
+    def test_rechaza_datos_invalidos_y_categorias_incompatibles(self):
+        solicitud = dict(categoria="construccion", subcategoria="perforacion", intensidad="medio",
+                         area_trabajo="interior_cerrado", duracion_dias=4, experiencia_usuario="intermedio")
+        for cambio in [
+            {"subcategoria": None}, {"subcategoria": " "}, {"subcategoria": "inexistente"},
+            {"categoria": "pintura"}, {"experiencia_usuario": None}, {"experiencia_usuario": "nuevo"},
+            {"area_trabajo": "otro"}, {"intensidad": []}, {"duracion_dias": True},
+            {"duracion_dias": 0}, {"duracion_dias": 31}, {"duracion_dias": 1.5},
+        ]:
+            with self.subTest(cambio=cambio):
+                res = self.recomendar(**{**solicitud, **cambio})
+                self.assertEqual(res.status_code, 400)
+                self.assertIn("error", res.json())
+
+    def test_salud_revisa_modelo(self):
+        with patch.object(main, "obtener_recomendador", side_effect=FileNotFoundError):
+            self.assertEqual(self.client.get("/salud").status_code, 503)
 
     def test_503_si_catalogo_caido(self):
         self.catalogo.caido = True

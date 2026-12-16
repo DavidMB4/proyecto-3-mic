@@ -12,13 +12,17 @@ if (-not (Test-Path $python)) {
     exit 1
 }
 
-# Base de datos del servicio de catalogo: migrar y poblar si es la primera vez
+# El propio catálogo usa CATALOGO_DB y solo inserta los registros faltantes.
 $catalogo = Join-Path $raiz "servicios\catalogo"
-$primeraVez = -not (Test-Path (Join-Path $catalogo "db.sqlite3"))
 Push-Location $catalogo
-& $python manage.py migrate -v 0
-if ($primeraVez) { & $python rentas\poblar_catalogo.py }
-Pop-Location
+try {
+    & $python manage.py migrate -v 0
+    if ($LASTEXITCODE -ne 0) { throw "Falló la migración del catálogo." }
+    & $python rentas\poblar_catalogo.py
+    if ($LASTEXITCODE -ne 0) { throw "Falló la carga inicial del catálogo." }
+} finally {
+    Pop-Location
+}
 
 $servicios = @(
     @{ Nombre = "catalogo (8001)";     Carpeta = "servicios\catalogo";     Comando = "& '$python' manage.py runserver 127.0.0.1:8001" },

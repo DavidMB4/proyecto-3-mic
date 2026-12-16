@@ -6,7 +6,7 @@ from urllib.parse import quote
 import httpx
 
 CATALOGO_URL = os.environ.get("CATALOGO_URL", "http://127.0.0.1:8001").rstrip("/")
-TIMEOUT = float(os.environ.get("CATALOGO_TIMEOUT", "10"))
+TIMEOUT = float(os.environ.get("CATALOGO_TIMEOUT", "4"))
 
 
 class CatalogoNoDisponible(Exception):

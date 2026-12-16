@@ -16,6 +16,7 @@ import django
 
 django.setup()
 
+from django.db import transaction
 from rentas.models import Categoria, Herramienta, Subcategoria
 
 CATEGORIAS = [
@@ -503,22 +504,24 @@ HERRAMIENTAS = [
 ]
 
 
+@transaction.atomic
 def poblar():
+    """Completa el catálogo sin modificar existencias ni precios ya registrados."""
     cat_objs = {}
     for slug, nombre in CATEGORIAS:
-        cat, _ = Categoria.objects.update_or_create(slug=slug, defaults={"nombre": nombre})
+        cat, _ = Categoria.objects.get_or_create(slug=slug, defaults={"nombre": nombre})
         cat_objs[slug] = cat
 
     sub_objs = {}
     for cat_slug, slug, nombre in SUBCATEGORIAS:
-        sub, _ = Subcategoria.objects.update_or_create(
+        sub, _ = Subcategoria.objects.get_or_create(
             slug=slug,
             defaults={"categoria": cat_objs[cat_slug], "nombre": nombre},
         )
         sub_objs[slug] = sub
 
     for item in HERRAMIENTAS:
-        Herramienta.objects.update_or_create(
+        Herramienta.objects.get_or_create(
             nombre=item["nombre"],
             defaults={
                 "subcategoria": sub_objs[item["subcategoria"]],

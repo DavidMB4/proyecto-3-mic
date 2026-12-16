@@ -25,6 +25,10 @@ CAMPOS_TEXTO = [
 CAMPOS = CAMPOS_NUMERICOS + CAMPOS_TEXTO
 
 
+class SubcategoriaInvalida(ValueError):
+    pass
+
+
 @dataclass(frozen=True)
 class Sugerencia:
     opcion: str
@@ -83,6 +87,11 @@ class RecomendadorHerramientas(RecomendadorIA):
     def explicar(self, solicitud: dict) -> ResultadoRecomendacion:
         subcategoria = solicitud.get("subcategoria", "").lower()
         herramientas_sub = self._catalogo.herramientas_de_subcategoria(subcategoria)
+        if not herramientas_sub or any(
+            h["categoria"] != solicitud["categoria"] or h["subcategoria"] != subcategoria
+            for h in herramientas_sub
+        ):
+            raise SubcategoriaInvalida("Elige una subcategoría con herramientas de la categoría seleccionada.")
         herramientas_por_nombre = {h["nombre"]: h for h in herramientas_sub}
 
         datos = pd.DataFrame([solicitud], columns=CAMPOS)

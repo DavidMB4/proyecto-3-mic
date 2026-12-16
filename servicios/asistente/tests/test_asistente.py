@@ -4,6 +4,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 from fastapi.testclient import TestClient
@@ -69,7 +70,12 @@ class AsistenteApiTests(unittest.TestCase):
         self.assertIn("No encontré", data["respuesta"])
 
     def test_mensaje_vacio_400(self):
-        self.assertEqual(self.chat("  ").status_code, 400)
+        for mensaje in ("  ", None, [], 3):
+            self.assertEqual(self.chat(mensaje).status_code, 400)
+
+    def test_salud_revisa_modelo(self):
+        with patch.object(asistente, "cargar_modelo", side_effect=FileNotFoundError):
+            self.assertEqual(self.client.get("/salud").status_code, 503)
 
 
 if __name__ == "__main__":

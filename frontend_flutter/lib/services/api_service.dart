@@ -104,12 +104,18 @@ class ApiService {
   }
 
   // registrar renta
-  static Future<Renta> registrarRenta(Map<String, dynamic> rentaData) async {
+  static Future<Renta> registrarRenta(
+    Map<String, dynamic> rentaData, {
+    required String claveIdempotencia,
+  }) async {
     try {
       final uri = Uri.parse('$baseUrl/api/rentas/');
       final response = await http.post(
         uri,
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': claveIdempotencia,
+        },
         body: json.encode(rentaData),
       ).timeout(const Duration(seconds: 15));
 

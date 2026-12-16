@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import '../models/recomendacion.dart';
 import '../models/renta.dart';
@@ -61,6 +64,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
   bool _cargando = false;
   Recomendacion? _recomendacion;
   Renta? _rentaRegistrada;
+  ({Map<String, dynamic> datos, String clave})? _intento;
   String _error = '';
   String? _errorDias;
   String? _errorCliente;
@@ -71,16 +75,39 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
     _cargarCategorias();
   }
 
+  @override
+  void dispose() {
+    _diasController.dispose();
+    _clienteController.dispose();
+    super.dispose();
+  }
+
+  // Si se pierde la respuesta, confirmar los mismos datos reutiliza la clave.
+  String _clavePara(Map<String, dynamic> datos) {
+    final previo = _intento;
+    if (previo != null && mapEquals(previo.datos, datos)) return previo.clave;
+    final random = Random.secure();
+    final clave = List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    _intento = (datos: datos, clave: clave);
+    return clave;
+  }
+
   Future<void> _cargarCategorias() async {
     try {
       final cats = await ApiService.getCategorias();
       if (cats.isNotEmpty && mounted) {
         setState(() {
           _categorias = cats;
-          _categoria = cats.first['slug'] as String;
-          final subs = (cats.first['subcategorias'] as List?) ?? [];
-          if (subs.isNotEmpty) {
-            _subcategoria = (subs.first as Map)['slug'] as String;
+          if (!cats.any((cat) => cat['slug'] == _categoria)) {
+            _categoria = cats.first['slug'] as String;
+          }
+          final subs = _subcategoriasActuales();
+          if (subs.isNotEmpty && !subs.any((s) => s['slug'] == _subcategoria)) {
+            _subcategoria = subs.first['slug'] as String;
+            _recomendacion = null;
           }
         });
       }
@@ -122,6 +149,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
     setState(() {
       _errorDias = null;
       _duracionDias = dias;
+      _recomendacion = null;
       _cargando = true;
       _error = '';
       _rentaRegistrada = null;
@@ -136,11 +164,13 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
         'duracion_dias': _duracionDias,
         'experiencia_usuario': _experiencia,
       });
+      if (!mounted) return;
       setState(() {
         _recomendacion = res;
         _cargando = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _cargando = false;
@@ -165,20 +195,27 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
     });
 
     try {
-      final renta = await ApiService.registrarRenta({
+      final datos = {
         'cliente_nombre': nombre,
         'herramienta_id': _recomendacion!.herramientaId,
         'duracion_dias': _duracionDias,
         'confianza_modelo': _recomendacion!.confianza,
         'corregido_por_reglas': _recomendacion!.corregidoPorReglas,
         'motivo_regla': _recomendacion!.motivo,
-      });
+      };
+      final renta = await ApiService.registrarRenta(
+        datos,
+        claveIdempotencia: _clavePara(datos),
+      );
 
+      if (!mounted) return;
       setState(() {
+        _intento = null;
         _rentaRegistrada = renta;
         _cargando = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _cargando = false;
@@ -254,7 +291,8 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _categoria,
+              isExpanded: true,
+              initialValue: _categoria,
               decoration: const InputDecoration(
                 labelText: 'Categoría',
                 border: OutlineInputBorder(),
@@ -265,7 +303,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                         child: Text(c['nombre'] as String),
                       ))
                   .toList(),
-              onChanged: (val) {
+              onChanged: _cargando ? null : (val) {
                 if (val == null) return;
                 setState(() {
                   _categoria = val;
@@ -279,9 +317,8 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: subcategorias.any((s) => s['slug'] == _subcategoria)
-                  ? _subcategoria
-                  : subcategorias.first['slug'] as String,
+              isExpanded: true,
+              initialValue: subcategorias.isEmpty ? null : _subcategoria,
               decoration: const InputDecoration(
                 labelText: 'Subcategoría (tipo de herramienta)',
                 border: OutlineInputBorder(),
@@ -292,7 +329,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                         child: Text(s['nombre'] as String),
                       ))
                   .toList(),
-              onChanged: (val) {
+              onChanged: _cargando ? null : (val) {
                 if (val != null) {
                   setState(() {
                     _subcategoria = val;
@@ -303,7 +340,8 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _intensidad,
+              isExpanded: true,
+              initialValue: _intensidad,
               decoration: const InputDecoration(
                 labelText: 'Intensidad / carga del trabajo',
                 border: OutlineInputBorder(),
@@ -313,11 +351,15 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                 DropdownMenuItem(value: 'medio', child: Text('Medio (remodelación / uso moderado)')),
                 DropdownMenuItem(value: 'pesado', child: Text('Pesado (obra ruda / uso continuo)')),
               ],
-              onChanged: (val) => setState(() => _intensidad = val!),
+              onChanged: _cargando ? null : (val) => setState(() {
+                _intensidad = val!;
+                _recomendacion = null;
+              }),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _areaTrabajo,
+              isExpanded: true,
+              initialValue: _areaTrabajo,
               decoration: const InputDecoration(
                 labelText: 'Condición del lugar',
                 border: OutlineInputBorder(),
@@ -327,7 +369,10 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                 DropdownMenuItem(value: 'exterior_abierto', child: Text('Exterior abierto (con enchufe y ventilación)')),
                 DropdownMenuItem(value: 'sin_corriente', child: Text('Sin toma de corriente (altura / terreno abierto)')),
               ],
-              onChanged: (val) => setState(() => _areaTrabajo = val!),
+              onChanged: _cargando ? null : (val) => setState(() {
+                _areaTrabajo = val!;
+                _recomendacion = null;
+              }),
             ),
             const SizedBox(height: 12),
             Row(
@@ -335,21 +380,24 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                 Expanded(
                   child: TextField(
                     controller: _diasController,
+                    enabled: !_cargando,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: 'Días de renta (1-30)',
                       border: const OutlineInputBorder(),
                       errorText: _errorDias,
                     ),
-                    onChanged: (_) {
-                      if (_errorDias != null) setState(() => _errorDias = null);
-                    },
+                    onChanged: (_) => setState(() {
+                      _errorDias = null;
+                      _recomendacion = null;
+                    }),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: _experiencia,
+                    isExpanded: true,
+                    initialValue: _experiencia,
                     decoration: const InputDecoration(
                       labelText: 'Tu experiencia',
                       border: OutlineInputBorder(),
@@ -359,7 +407,10 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                       DropdownMenuItem(value: 'intermedio', child: Text('Intermedio')),
                       DropdownMenuItem(value: 'profesional', child: Text('Profesional')),
                     ],
-                    onChanged: (val) => setState(() => _experiencia = val!),
+                    onChanged: _cargando ? null : (val) => setState(() {
+                      _experiencia = val!;
+                      _recomendacion = null;
+                    }),
                   ),
                 ),
               ],
@@ -375,7 +426,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                   backgroundColor: const Color(0xFFF96302),
                   foregroundColor: Colors.white,
                 ),
-                onPressed: _cargando ? null : _pedirRecomendacion,
+                onPressed: _cargando || subcategorias.isEmpty ? null : _pedirRecomendacion,
               ),
             ),
           ],
@@ -542,6 +593,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _clienteController,
+              enabled: !_cargando,
               decoration: InputDecoration(
                 labelText: 'Tu nombre completo',
                 border: const OutlineInputBorder(),

@@ -2,6 +2,7 @@
 # Los datos de catalogo y rentas se piden al microservicio de catalogo por HTTP.
 
 import re
+from functools import lru_cache
 from pathlib import Path
 import joblib
 
@@ -85,8 +86,13 @@ def es_pregunta_como_rentar(texto):
 UMBRAL_CONFIANZA = 0.40
 
 
+@lru_cache(maxsize=1)
+def _cliente_catalogo():
+    return ClienteCatalogo()
+
+
 def responder(mensaje, catalogo: ClienteCatalogo | None = None):
-    catalogo = catalogo or ClienteCatalogo()
+    catalogo = catalogo or _cliente_catalogo()
     modelo = cargar_modelo()
     probabilidades = modelo.predict_proba([mensaje])[0]
     idx_max = int(probabilidades.argmax())

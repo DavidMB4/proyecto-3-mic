@@ -1,15 +1,31 @@
 # Alternativa a iniciar_microservicios.ps1 si tienes Docker instalado:
 #   docker compose up --build
+x-salud: &salud
+  interval: 15s
+  timeout: 6s
+  retries: 3
+  start_period: 45s
+
 services:
   catalogo:
     build: ./servicios/catalogo
     volumes: ["catalogo_datos:/data"]
+    restart: on-failure
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/salud/', timeout=4).close()"]
 
   recomendador:
     build: ./servicios/recomendador
     environment:
       CATALOGO_URL: http://catalogo:8001
-    depends_on: [catalogo]
+    depends_on:
+      catalogo:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8002/salud', timeout=4).close()"]
     deploy:
       replicas: 3
 
@@ -17,7 +33,13 @@ services:
     build: ./servicios/asistente
     environment:
       CATALOGO_URL: http://catalogo:8001
-    depends_on: [catalogo]
+    depends_on:
+      catalogo:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8003/salud', timeout=4).close()"]
     deploy:
       replicas: 2
 
@@ -29,6 +51,10 @@ services:
       RECOMENDADOR_URL: http://recomendador:8002
       ASISTENTE_URL: http://asistente:8003
     depends_on: [catalogo, recomendador, asistente]
+    restart: on-failure
+    healthcheck:
+      <<: *salud
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/salud', timeout=5).close()"]
 
 volumes:
   catalogo_datos:

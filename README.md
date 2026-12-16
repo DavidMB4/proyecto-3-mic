@@ -13,14 +13,14 @@ Segunda versión del sistema de renta de herramientas. Partiendo de la base del 
 
 El sistema completo integra:
 
-- **Backend en microservicios (ver sección 2), originalmente un monolito Django + SQLite:** Catálogo relacional de **4 categorías, 8 subcategorías y 32 herramientas** 4 gamas por subcategoría: hogar, inalámbrica portátil, eléctrica potente e industrial, persistencia de rentas ligadas por `ForeignKey` con descuento y devolución real de stock (`transaction.atomic()`), idempotencia de 20s, recomendador híbrido (Árbol de Decisión + Reglas vivas de stock y seguridad) y asistente inteligente (`modelo_asistente.joblib`).
+- **Backend en microservicios.** Django y SQLite administran 4 categorías, 8 subcategorías, 32 herramientas, rentas y devoluciones. El recomendador combina Random Forest con reglas de disponibilidad y seguridad. El asistente clasifica preguntas y consulta el catálogo por HTTP.
 - **Frontend Cliente (Flutter Web):** Aplicación interactiva de 4 pestañas: Recomendador (con categoría/subcategoría en cascada), Catálogo (con modal de detalle completo), Buscar Folio (con registro de devolución) y el Chat del Asistente.
 - **Documentación:**
   - **[PATRONES.md](./PATRONES.md):** Análisis de patrones de software actualizado (Adapter, Separación cliente/servidor, Recomendador vs. Asistente, MVC, etc.).
 
 ---
 
-## 2. Arquitectura de Microservicios (rama `microservicios`)
+## 2. Arquitectura de microservicios
 
 El monolito Django se separó en **4 servicios independientes**. Cada uno tiene su propio proceso, puerto, dependencias y responsabilidad, y se comunican por **HTTP/JSON**:
 
@@ -47,13 +47,13 @@ El monolito Django se separó en **4 servicios independientes**. Cada uno tiene 
 | **Asistente** | `servicios/asistente` | 8003 | FastAPI + scikit-learn | Carga `modelo_asistente.joblib`, detecta la intención del chat y consulta catálogo/folios al servicio de catálogo. |
 | **API Gateway** | `servicios/gateway` | 8000 | FastAPI + httpx | Recibe todo lo del frontend y lo enruta al servicio correcto. Si un servicio está caído responde `503` sin tumbar a los demás. |
 
-El frontend Flutter **no cambió**: sigue apuntando a `http://127.0.0.1:8000`, que ahora es el Gateway.
+Flutter usa el Gateway en `http://127.0.0.1:8000`. En modo local se inicia un proceso de cada servicio. Docker Compose inicia tres réplicas del recomendador, dos del asistente, un catálogo y un gateway. Solo publica el puerto 8000.
 
 ---
 
 ## 3. Requisitos Previos
 
-- Python 3.10+ (probado con 3.14)
+- Python 3.11 o posterior y Django 5.1 o posterior dentro de la serie 5.
 - Flutter SDK (para ejecutar el cliente web en Chrome)
 - Google Chrome
 - Docker (opcional, solo para la alternativa con `docker compose`)
@@ -73,7 +73,7 @@ El `requirements.txt` de la raíz incluye los de los 4 servicios; cada servicio 
 
 ### Paso 2: Levantar los microservicios
 
-**Opción A, automática (Windows):** abre una ventana por servicio. La primera vez también migra y llena la base de datos del catálogo.
+**Opción A, automática (Windows).** El script aplica las migraciones, completa el catálogo y abre una ventana por servicio. Cada carga crea únicamente los registros faltantes. Los cambios de existencias y precios se conservan.
 
 ```powershell
 .\iniciar_microservicios.ps1
@@ -103,7 +103,7 @@ uvicorn main:app --port 8000
 
 **Opción C, Docker:** `docker compose up --build`
 
-Para comprobarlo, abre `http://127.0.0.1:8000/`: el Gateway muestra el estado de cada microservicio. Los servicios FastAPI también tienen documentación interactiva en `/docs` (por ejemplo `http://127.0.0.1:8002/docs`).
+Consulta `http://127.0.0.1:8000/salud`. El gateway informa `activo` si todos los servicios responden, `degradado` si alguno falla y `no disponible` con HTTP 503 si fallan todos. Comprueba una instancia por servicio en cada consulta. En Docker, `docker compose ps` muestra la salud de cada contenedor. Los identificadores de instancia cambian cuando se reinicia el proceso. Las direcciones directas como `http://127.0.0.1:8002/docs` corresponden al modo local.
 
 ### Paso 3: Levantar el Frontend (Flutter Web)
 
@@ -121,6 +121,9 @@ flutter run -d chrome --web-port=3000
 | `RECOMENDADOR_URL` | gateway | `http://127.0.0.1:8002` |
 | `ASISTENTE_URL` | gateway | `http://127.0.0.1:8003` |
 | `CATALOGO_DB` | catálogo | `servicios/catalogo/db.sqlite3` |
+| `CATALOGO_TIMEOUT` | recomendador, asistente | 4 segundos por operación HTTP |
+| `GATEWAY_TIMEOUT` | gateway | 12 segundos en total, frente a 15 en Flutter |
+| `GATEWAY_REINTENTOS` | gateway | 2 intentos totales ante fallos de conexión |
 
 ---
 
@@ -139,16 +142,32 @@ flutter run -d chrome --web-port=3000
 
 ---
 
+### Reintentos y control de inventario
+
+Flutter envía una cabecera `Idempotency-Key` en `POST /api/rentas/` y reutiliza la clave cuando reintenta la misma confirmación en pantalla. La clave queda asociada a la renta. Una operación nueva debe usar una clave nueva.
+
+- La primera confirmación devuelve HTTP 201. Un reintento con los mismos datos devuelve HTTP 200 y el mismo folio, incluso si se agotó el stock.
+- Reutilizar la clave con otros datos o después de una devolución devuelve HTTP 409. El cliente puede iniciar otro apartado con una clave nueva.
+- Sin clave, se conserva la protección de 20 segundos para el mismo nombre, herramienta y duración. Se excluyen las rentas devueltas.
+- SQLite usa `BEGIN IMMEDIATE` antes de revisar el inventario. La comprobación del duplicado, el descuento y la creación de la renta se confirman juntos. Las devoluciones repetidas reponen una sola unidad.
+
 ## 6. Comandos Útiles
 
 - **Pruebas automatizadas** (cada servicio tiene las suyas; los servicios de ML usan un catálogo simulado y no necesitan que el catálogo esté encendido):
   ```powershell
-  cd servicios\catalogo;      python manage.py test                     # 7 pruebas
-  cd servicios\recomendador;  python -m unittest discover tests         # 8 pruebas
-  cd servicios\asistente;     python -m unittest discover tests         # 4 pruebas
-  cd servicios\gateway;       python -m unittest discover tests         # 6 pruebas
+  Push-Location servicios\catalogo
+  python manage.py test
+  Pop-Location
+  foreach ($servicio in 'recomendador', 'asistente', 'gateway') {
+      Push-Location "servicios\$servicio"
+      python -m unittest discover tests
+      Pop-Location
+  }
+  Push-Location frontend_flutter
+  flutter test
+  Pop-Location
   ```
-- **Cargar o restaurar el catálogo inicial con 32 herramientas:**
+- **Completar el catálogo inicial conservando los datos existentes**
   ```bash
   cd servicios/catalogo && python rentas/poblar_catalogo.py
   ```

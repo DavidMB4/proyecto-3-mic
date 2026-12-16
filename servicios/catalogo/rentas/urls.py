@@ -4,7 +4,7 @@ from . import views
 urlpatterns = [
     # Estado del microservicio
     path('', views.estado_api, name='estado_api'),
-    path('salud/', views.estado_api, name='salud'),
+    path('salud/', views.salud, name='salud'),
 
     # Catálogo y Categorías
     path('api/categorias/', views.listar_categorias, name='listar_categorias'),

@@ -80,6 +80,9 @@ DATABASES = {
         "ENGINE": "django.db.backends.sqlite3",
         # Base de datos propia del microservicio (database-per-service)
         "NAME": os.environ.get("CATALOGO_DB", BASE_DIR / "db.sqlite3"),
+        # SQLite no bloquea filas con select_for_update. Esperar el turno de
+        # escritura antes de leer stock y comprobar duplicados en atomic().
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 5},
     }
 }
 
@@ -121,7 +124,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 # Mismo tipo de llave que ya usan las migraciones existentes (evita el aviso W042)
-DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # Email

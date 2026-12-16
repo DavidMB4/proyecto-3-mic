@@ -94,6 +94,7 @@ class Renta(models.Model):
     ]
 
     cliente_nombre = models.CharField(max_length=150)
+    clave_idempotencia = models.CharField(max_length=128, unique=True, null=True, editable=False)
     herramienta = models.ForeignKey(
         Herramienta,
         on_delete=models.PROTECT,
