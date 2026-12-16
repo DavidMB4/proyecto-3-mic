@@ -9,7 +9,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import Categoria, Herramienta, Renta
-from .recomendador import CAMPOS, CAMPOS_NUMERICOS, obtener_recomendador
 
 
 def _buscar_renta_por_codigo_exacto(folio, bloquear=False):
@@ -35,18 +34,16 @@ def _buscar_renta_por_codigo_exacto(folio, bloquear=False):
 def estado_api(request):
     return JsonResponse(
         {
-            "servicio": "API Renta de Herramientas",
+            "servicio": "Microservicio de Catálogo y Rentas",
             "estado": "activo",
-            "version": "2.0",
-            "cliente_frontend": "Flutter",
+            "version": "3.0",
             "endpoints": [
                 "/api/categorias/",
                 "/api/catalogo/",
-                "/api/recomendar/",
+                "/api/catalogo/<id>/",
                 "/api/rentas/",
                 "/api/rentas/<folio>/",
                 "/api/rentas/<folio>/devolver/",
-                "/api/asistente/",
             ],
         },
         json_dumps_params={"ensure_ascii": False},
@@ -94,37 +91,6 @@ def listar_catalogo(request):
 def detalle_herramienta(request, id):
     h = get_object_or_404(Herramienta.objects.select_related("subcategoria__categoria"), id=id)
     return JsonResponse(h.a_dict(), json_dumps_params={"ensure_ascii": False})
-
-
-@csrf_exempt
-@require_POST
-def recomendar_herramienta(request):
-    try:
-        cuerpo = json.loads(request.body.decode("utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({"error": "el cuerpo debe ser un json valido"}, status=400)
-
-    faltantes = [campo for campo in CAMPOS if campo not in cuerpo]
-    if faltantes:
-        return JsonResponse({"error": "faltan campos obligatorios", "campos": faltantes}, status=400)
-
-    try:
-        for campo in CAMPOS_NUMERICOS:
-            cuerpo[campo] = float(cuerpo[campo])
-            if cuerpo[campo] <= 0:
-                return JsonResponse({"error": f"{campo} debe ser mayor a cero"}, status=400)
-            if campo == "duracion_dias" and cuerpo[campo] > 30:
-                return JsonResponse({"error": "La duración máxima permitida de renta es de 30 días"}, status=400)
-    except (TypeError, ValueError):
-        return JsonResponse({"error": "duracion_dias debe ser un numero valido"}, status=400)
-
-    try:
-        motor = obtener_recomendador()
-        resultado = motor.explicar(cuerpo)
-    except FileNotFoundError as error:
-        return JsonResponse({"error": str(error)}, status=503)
-
-    return JsonResponse(resultado.a_dict(), json_dumps_params={"ensure_ascii": False})
 
 
 @csrf_exempt
@@ -253,24 +219,3 @@ def devolver_renta(request, folio):
     datos["mensaje"] = f"Devolución registrada para {renta.codigo_folio}. Stock actualizado."
     datos["stock_actual"] = herramienta.stock
     return JsonResponse(datos, status=200, json_dumps_params={"ensure_ascii": False})
-
-
-@csrf_exempt
-@require_POST
-def asistente_chat(request):
-    try:
-        cuerpo = json.loads(request.body.decode("utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({"error": "el cuerpo debe ser un json valido"}, status=400)
-
-    mensaje = cuerpo.get("mensaje", "").strip()
-    if not mensaje:
-        return JsonResponse({"error": "el campo mensaje no puede estar vacio"}, status=400)
-
-    try:
-        from .asistente import responder
-        resultado = responder(mensaje)
-    except FileNotFoundError as e:
-        return JsonResponse({"error": str(e)}, status=503)
-
-    return JsonResponse(resultado, json_dumps_params={"ensure_ascii": False})

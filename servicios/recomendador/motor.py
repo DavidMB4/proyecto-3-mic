@@ -1,4 +1,5 @@
-# carga el modelo .joblib, saca el ranking y aplica reglas
+# motor del microservicio recomendador: carga el modelo .joblib, saca el ranking
+# y aplica reglas usando el stock vivo que entrega el microservicio de catalogo
 
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
@@ -8,8 +9,8 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from .models import Herramienta
-from .reglas import aplicar_reglas
+from cliente_catalogo import ClienteCatalogo
+from reglas import aplicar_reglas
 
 RUTA_MODELO = Path(__file__).resolve().parent / "modelo_herramientas.joblib"
 
@@ -67,12 +68,13 @@ class RecomendadorIA(ABC):
 
 class RecomendadorHerramientas(RecomendadorIA):
 
-    def __init__(self, ruta: Path = RUTA_MODELO):
+    def __init__(self, ruta: Path = RUTA_MODELO, catalogo: ClienteCatalogo | None = None):
         if not ruta.exists():
             raise FileNotFoundError(
-                f"No encuentro {ruta}. Primero ejecute python entrenamiento/entrenar_arbol.py"
+                f"No encuentro {ruta}. Primero ejecute python servicios/recomendador/entrenamiento/entrenar_arbol.py"
             )
         self._modelo = joblib.load(ruta)
+        self._catalogo = catalogo or ClienteCatalogo()
 
     def sugerir(self, solicitud: dict) -> Sugerencia:
         resultado = self.explicar(solicitud)
@@ -80,12 +82,8 @@ class RecomendadorHerramientas(RecomendadorIA):
 
     def explicar(self, solicitud: dict) -> ResultadoRecomendacion:
         subcategoria = solicitud.get("subcategoria", "").lower()
-        herramientas_sub = list(
-            Herramienta.objects.select_related("subcategoria__categoria").filter(
-                subcategoria__slug=subcategoria
-            )
-        )
-        herramientas_por_nombre = {h.nombre: h for h in herramientas_sub}
+        herramientas_sub = self._catalogo.herramientas_de_subcategoria(subcategoria)
+        herramientas_por_nombre = {h["nombre"]: h for h in herramientas_sub}
 
         datos = pd.DataFrame([solicitud], columns=CAMPOS)
         probabilidades = self._modelo.predict_proba(datos)[0]
@@ -124,11 +122,11 @@ class RecomendadorHerramientas(RecomendadorIA):
         for item in ranking_final:
             h = herramientas_por_nombre.get(item["opcion"])
             if h:
-                item["herramienta_id"] = h.id
-                item["stock"] = h.stock
-                item["precio_dia"] = float(h.precio_dia)
-                item["nivel_riesgo"] = h.nivel_riesgo
-                item["alimentacion"] = h.alimentacion
+                item["herramienta_id"] = h["id"]
+                item["stock"] = h["stock"]
+                item["precio_dia"] = float(h["precio_dia"])
+                item["nivel_riesgo"] = h["nivel_riesgo"]
+                item["alimentacion"] = h["alimentacion"]
 
         preferido = ranking_final[0]["opcion"] if ranking_final else ranking_crudo[0]["opcion"]
         confianza_preferido = (
@@ -185,17 +183,17 @@ class RecomendadorHerramientas(RecomendadorIA):
             )
 
         return ResultadoRecomendacion(
-            eleccion=elegida.nombre,
-            herramienta_id=elegida.id,
-            marca=elegida.marca,
-            gama=elegida.get_gama_display(),
-            potencia=elegida.potencia,
-            alimentacion=elegida.get_alimentacion_display(),
-            nivel_riesgo=elegida.get_nivel_riesgo_display(),
-            precio_dia=float(elegida.precio_dia),
-            deposito_garantia=float(elegida.deposito_garantia),
-            stock=elegida.stock,
-            epp_requerido=elegida.epp_requerido,
+            eleccion=elegida["nombre"],
+            herramienta_id=elegida["id"],
+            marca=elegida["marca"],
+            gama=elegida["gama_label"],
+            potencia=elegida["potencia"],
+            alimentacion=elegida["alimentacion_label"],
+            nivel_riesgo=elegida["nivel_riesgo_label"],
+            precio_dia=float(elegida["precio_dia"]),
+            deposito_garantia=float(elegida["deposito_garantia"]),
+            stock=elegida["stock"],
+            epp_requerido=elegida["epp_requerido"],
             motivo=motivo,
             preferido_por_modelo=preferido,
             corregido_por_reglas=corregido,

@@ -1,0 +1,34 @@
+# Alternativa a iniciar_microservicios.ps1 si tienes Docker instalado:
+#   docker compose up --build
+services:
+  catalogo:
+    build: ./servicios/catalogo
+    volumes: ["catalogo_datos:/data"]
+
+  recomendador:
+    build: ./servicios/recomendador
+    environment:
+      CATALOGO_URL: http://catalogo:8001
+    depends_on: [catalogo]
+    deploy:
+      replicas: 3
+
+  asistente:
+    build: ./servicios/asistente
+    environment:
+      CATALOGO_URL: http://catalogo:8001
+    depends_on: [catalogo]
+    deploy:
+      replicas: 2
+
+  gateway:
+    build: ./servicios/gateway
+    ports: ["8000:8000"]
+    environment:
+      CATALOGO_URL: http://catalogo:8001
+      RECOMENDADOR_URL: http://recomendador:8002
+      ASISTENTE_URL: http://asistente:8003
+    depends_on: [catalogo, recomendador, asistente]
+
+volumes:
+  catalogo_datos:

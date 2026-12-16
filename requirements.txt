@@ -1,4 +1,6 @@
-Django>=5.0,<6.0
-pandas>=2.0.0
-scikit-learn>=1.3.0
-joblib>=1.3.0
+# Instala las dependencias de TODOS los microservicios en un solo entorno virtual
+# (útil para correrlos localmente). Cada servicio tiene además su propio requirements.txt.
+-r servicios/catalogo/requirements.txt
+-r servicios/recomendador/requirements.txt
+-r servicios/asistente/requirements.txt
+-r servicios/gateway/requirements.txt

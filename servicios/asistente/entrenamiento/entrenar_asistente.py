@@ -11,7 +11,7 @@ from sklearn.pipeline import Pipeline
 
 BASE = Path(__file__).parent
 DATOS = BASE / "preguntas_comprador.csv"
-SALIDA = BASE.parent / "rentas" / "modelo_asistente.joblib"
+SALIDA = BASE.parent / "modelo_asistente.joblib"
 
 # palabras de relleno que no aportan intencion (conservamos como, que, donde, cual)
 PALABRAS_VACIAS = [
