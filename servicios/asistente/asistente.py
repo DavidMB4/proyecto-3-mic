@@ -1,12 +1,13 @@
-# asistente y respuestas del bot
+# asistente y respuestas del bot (microservicio asistente)
+# Los datos de catalogo y rentas se piden al microservicio de catalogo por HTTP.
 
 import re
 from pathlib import Path
 import joblib
 
-from .models import Categoria, Herramienta, Renta
+from cliente_catalogo import ClienteCatalogo
 
-RUTA_MODELO = Path(__file__).parent / "modelo_asistente.joblib"
+RUTA_MODELO = Path(__file__).resolve().parent / "modelo_asistente.joblib"
 
 _modelo_asistente = None
 
@@ -48,7 +49,7 @@ def cargar_modelo():
         if not RUTA_MODELO.exists():
             raise FileNotFoundError(
                 "No se encontró modelo_asistente.joblib. "
-                "Ejecuta: python entrenamiento/entrenar_asistente.py"
+                "Ejecuta: python servicios/asistente/entrenamiento/entrenar_asistente.py"
             )
         _modelo_asistente = joblib.load(RUTA_MODELO)
     return _modelo_asistente
@@ -84,7 +85,8 @@ def es_pregunta_como_rentar(texto):
 UMBRAL_CONFIANZA = 0.40
 
 
-def responder(mensaje):
+def responder(mensaje, catalogo: ClienteCatalogo | None = None):
+    catalogo = catalogo or ClienteCatalogo()
     modelo = cargar_modelo()
     probabilidades = modelo.predict_proba([mensaje])[0]
     idx_max = int(probabilidades.argmax())
@@ -123,14 +125,10 @@ def responder(mensaje):
 
     elif intencion == "catalogo" or (cat_slug is not None and intencion not in ["rastreo_folio", "pregunta_recomendador"]):
         if cat_slug:
-            herramientas = (
-                Herramienta.objects.select_related("subcategoria")
-                .filter(subcategoria__categoria__slug=cat_slug)
-                .order_by("subcategoria__id", "precio_dia")
-            )
-            if herramientas.exists():
+            herramientas = catalogo.herramientas(categoria=cat_slug)
+            if herramientas:
                 lineas = [
-                    f"• {h.nombre} ({h.marca}) — ${float(h.precio_dia):.0f}/día | Stock: {h.stock}"
+                    f"• {h['nombre']} ({h['marca']}) — ${float(h['precio_dia']):.0f}/día | Stock: {h['stock']}"
                     for h in herramientas
                 ]
                 respuesta = (
@@ -141,14 +139,14 @@ def responder(mensaje):
             else:
                 respuesta = f"Por el momento no tenemos herramientas registradas en {cat_nombre}."
         else:
-            total = Herramienta.objects.count()
-            categorias = Categoria.objects.prefetch_related("subcategorias").all()
+            total = len(catalogo.herramientas())
+            categorias = catalogo.categorias()
             resumen = [
-                f"• {c.nombre}: {', '.join(s.nombre for s in c.subcategorias.all())}"
+                f"• {c['nombre']}: {', '.join(s['nombre'] for s in c['subcategorias'])}"
                 for c in categorias
             ]
             respuesta = (
-                f"Contamos con {total} herramientas reales divididas en {categorias.count()} categorías:\n\n"
+                f"Contamos con {total} herramientas reales divididas en {len(categorias)} categorías:\n\n"
                 + "\n".join(resumen)
                 + "\n\nPregúntame por una categoría específica (ej. 'qué tienen de carpintería') o revisa la pestaña 'Catálogo'."
             )
@@ -161,22 +159,18 @@ def responder(mensaje):
                 "Por ejemplo: 'estado de PER-202612-0001'."
             )
         else:
-            partes = codigo.split("-")
-            try:
-                id_busqueda = int(partes[-1])
-                renta = Renta.objects.select_related("herramienta__subcategoria").get(id=id_busqueda)
-                if renta.codigo_folio.upper() != codigo:
-                    raise Renta.DoesNotExist
+            renta = catalogo.renta_por_folio(codigo)
+            if renta is not None:
                 respuesta = (
-                    f"Encontré tu renta {renta.codigo_folio}:\n\n"
-                    f"• Estado: {renta.estado}\n"
-                    f"• Cliente: {renta.cliente_nombre}\n"
-                    f"• Herramienta: {renta.herramienta.nombre} ({renta.herramienta.marca})\n"
-                    f"• Duración: {renta.duracion_dias} día(s)\n"
-                    f"• Costo renta: ${float(renta.costo_total):.2f} | Depósito: ${float(renta.deposito_garantia):.2f}\n\n"
+                    f"Encontré tu renta {renta['codigo_folio']}:\n\n"
+                    f"• Estado: {renta['estado']}\n"
+                    f"• Cliente: {renta['cliente']}\n"
+                    f"• Herramienta: {renta['herramienta']} ({renta['marca']})\n"
+                    f"• Duración: {renta['duracion_dias']} día(s)\n"
+                    f"• Costo renta: ${float(renta['costo_total']):.2f} | Depósito: ${float(renta['deposito_garantia']):.2f}\n\n"
                     f"También puedes gestionarla o registrar su devolución en la pestaña 'Buscar Folio'."
                 )
-            except (ValueError, Renta.DoesNotExist):
+            else:
                 respuesta = f"No encontré ninguna renta con el folio {codigo}. Verifica el código completo y vuelve a intentar."
 
     elif intencion == "pregunta_recomendador":

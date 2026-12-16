@@ -1,29 +1,31 @@
 # reglas de negocio y seguridad sobre las herramientas
+# (las herramientas llegan como diccionarios desde el microservicio de catalogo)
 
 
-def validar_herramienta(herramienta, solicitud: dict):
+def validar_herramienta(herramienta: dict, solicitud: dict):
     area = solicitud.get("area_trabajo", "exterior_abierto")
     experiencia = solicitud.get("experiencia_usuario", "principiante")
+    nombre = herramienta["nombre"]
 
-    if herramienta.stock <= 0:
-        return False, f"'{herramienta.nombre}' está agotada en tienda (stock: 0)."
+    if herramienta["stock"] <= 0:
+        return False, f"'{nombre}' está agotada en tienda (stock: 0)."
 
-    if herramienta.alimentacion == "gasolina" and area == "interior_cerrado":
+    if herramienta["alimentacion"] == "gasolina" and area == "interior_cerrado":
         return (
             False,
-            f"Seguridad: '{herramienta.nombre}' usa gasolina y no puede usarse en interior cerrado.",
+            f"Seguridad: '{nombre}' usa gasolina y no puede usarse en interior cerrado.",
         )
 
-    if herramienta.alimentacion == "electrica" and area == "sin_corriente":
+    if herramienta["alimentacion"] == "electrica" and area == "sin_corriente":
         return (
             False,
-            f"Operación: '{herramienta.nombre}' requiere toma de corriente eléctrica y el lugar no tiene.",
+            f"Operación: '{nombre}' requiere toma de corriente eléctrica y el lugar no tiene.",
         )
 
-    if herramienta.nivel_riesgo == "alto" and experiencia == "principiante":
+    if herramienta["nivel_riesgo"] == "alto" and experiencia == "principiante":
         return (
             False,
-            f"Seguridad: '{herramienta.nombre}' es de riesgo alto y está restringida para principiantes.",
+            f"Seguridad: '{nombre}' es de riesgo alto y está restringida para principiantes.",
         )
 
     return True, ""
@@ -45,13 +47,13 @@ def aplicar_reglas(ranking_subcategoria: list, herramientas_por_nombre: dict, so
             if corregido:
                 razon_principal = descartados[0]["razon"]
                 motivo = (
-                    f"{razon_principal} Se asigna '{herramienta.nombre}' "
-                    f"({herramienta.stock} disponible(s) en tienda)."
+                    f"{razon_principal} Se asigna '{herramienta['nombre']}' "
+                    f"({herramienta['stock']} disponible(s) en tienda)."
                 )
             else:
                 motivo = (
-                    f"Sugerencia directa del modelo: '{herramienta.nombre}' "
-                    f"({herramienta.get_gama_display()}, {herramienta.stock} disponible(s))."
+                    f"Sugerencia directa del modelo: '{herramienta['nombre']}' "
+                    f"({herramienta['gama_label']}, {herramienta['stock']} disponible(s))."
                 )
             return herramienta, corregido, motivo, item["confianza"], descartados
 

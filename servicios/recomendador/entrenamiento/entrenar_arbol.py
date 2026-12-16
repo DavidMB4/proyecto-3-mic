@@ -23,7 +23,7 @@ OBJETIVO = "herramienta_recomendada"
 
 CARPETA_ACTUAL = Path(__file__).resolve().parent
 RUTA_CSV_DEFAULT = CARPETA_ACTUAL / "herramientas_trabajos.csv"
-RUTA_MODELO_DEFAULT = CARPETA_ACTUAL.parent / "rentas" / "modelo_herramientas.joblib"
+RUTA_MODELO_DEFAULT = CARPETA_ACTUAL.parent / "modelo_herramientas.joblib"
 
 
 def main():
