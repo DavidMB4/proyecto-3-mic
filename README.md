@@ -2,8 +2,13 @@
 
 **Materia:** Tópicos Selectos de Tecnologías Web y Móvil  
 **Profesor:** Eduardo Alcaraz  
-**Alumno:** David Maldonado Barajas (22121348)  
-**Tema Asignado:** Renta de herramientas (Asistente inteligente para el comprador integrado al recomendador)
+**Alumnos:**
+David Maldonado Barajas (22121348)
+Aldo Noe Pacheco Gaona (22121333)
+Axel Yael Zambrano Flores (22121311)
+José Iván Silva Espinoza (22121349)
+
+**Tema Asignado:** Renta de herramientas (Asistente inteligente para el comprador integrado al recomendador) con microservicios
 
 ---
 
@@ -40,12 +45,12 @@ El monolito Django se separó en **4 servicios independientes**. Cada uno tiene 
                  └──────────────┘
 ```
 
-| Microservicio | Carpeta | Puerto | Tecnología | Responsabilidad |
-| :-- | :-- | :-- | :-- | :-- |
-| **Catálogo y Rentas** | `servicios/catalogo` | 8001 | Django + SQLite | Categorías, herramientas, stock, rentas, folios y devoluciones. Es el **único** que toca la base de datos. |
-| **Recomendador** | `servicios/recomendador` | 8002 | FastAPI + scikit-learn | Carga `modelo_herramientas.joblib`, arma el ranking y aplica las reglas de seguridad y stock (pide el stock vivo al catálogo). |
-| **Asistente** | `servicios/asistente` | 8003 | FastAPI + scikit-learn | Carga `modelo_asistente.joblib`, detecta la intención del chat y consulta catálogo/folios al servicio de catálogo. |
-| **API Gateway** | `servicios/gateway` | 8000 | FastAPI + httpx | Recibe todo lo del frontend y lo enruta al servicio correcto. Si un servicio está caído responde `503` sin tumbar a los demás. |
+| Microservicio         | Carpeta                  | Puerto | Tecnología             | Responsabilidad                                                                                                                |
+| :-------------------- | :----------------------- | :----- | :--------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| **Catálogo y Rentas** | `servicios/catalogo`     | 8001   | Django + SQLite        | Categorías, herramientas, stock, rentas, folios y devoluciones. Es el **único** que toca la base de datos.                     |
+| **Recomendador**      | `servicios/recomendador` | 8002   | FastAPI + scikit-learn | Carga `modelo_herramientas.joblib`, arma el ranking y aplica las reglas de seguridad y stock (pide el stock vivo al catálogo). |
+| **Asistente**         | `servicios/asistente`    | 8003   | FastAPI + scikit-learn | Carga `modelo_asistente.joblib`, detecta la intención del chat y consulta catálogo/folios al servicio de catálogo.             |
+| **API Gateway**       | `servicios/gateway`      | 8000   | FastAPI + httpx        | Recibe todo lo del frontend y lo enruta al servicio correcto. Si un servicio está caído responde `503` sin tumbar a los demás. |
 
 Flutter usa el Gateway en `http://127.0.0.1:8000`. En modo local se inicia un proceso de cada servicio. Docker Compose inicia tres réplicas del recomendador, dos del asistente, un catálogo y un gateway. Solo publica el puerto 8000.
 
