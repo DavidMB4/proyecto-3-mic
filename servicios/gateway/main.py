@@ -26,7 +26,8 @@ RUTAS = [
 # Django usa barra final; FastAPI no
 RUTA_SALUD = {"catalogo": "/salud/", "recomendador": "/salud", "asistente": "/salud"}
 
-TIMEOUT = float(os.environ.get("GATEWAY_TIMEOUT", "30"))
+TIMEOUT = httpx.Timeout(float(os.environ.get("GATEWAY_TIMEOUT", "30")), connect=2.0)
+INTENTOS = max(1, int(os.environ.get("GATEWAY_REINTENTOS", "2")))
 
 app = FastAPI(title="API Gateway - Renta de Herramientas", version="3.0")
 app.state.transport = None  # las pruebas inyectan un transporte falso aqui
@@ -98,16 +99,31 @@ async def proxy(request: Request, resto: str):
 
     destino = SERVICIOS[servicio] + ruta
     cabeceras = {k: v for k, v in request.headers.items() if k.lower() in ("content-type", "accept", "authorization")}
-    try:
-        async with _cliente() as cliente:
-            r = await cliente.request(
-                request.method,
-                destino,
-                params=request.query_params,
-                content=await request.body(),
-                headers=cabeceras,
-            )
-    except httpx.HTTPError:
+    cuerpo = await request.body()
+    params = request.query_params
+
+    # Reintenta si una réplica acaba de caer y el DNS interno aún la devuelve brevemente
+    r = None
+    for intento in range(INTENTOS):
+        try:
+            async with _cliente() as cliente:
+                r = await cliente.request(
+                    request.method,
+                    destino,
+                    params=params,
+                    content=cuerpo,
+                    headers=cabeceras,
+                )
+            break
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            if intento + 1 >= INTENTOS:
+                r = None
+                break
+        except httpx.HTTPError:
+            r = None
+            break
+
+    if r is None:
         return JSONResponse(
             {"error": f"El microservicio '{servicio}' no está disponible en este momento."},
             status_code=503,

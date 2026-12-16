@@ -3,22 +3,23 @@
 services:
   catalogo:
     build: ./servicios/catalogo
-    ports: ["8001:8001"]
     volumes: ["catalogo_datos:/data"]
 
   recomendador:
     build: ./servicios/recomendador
-    ports: ["8002:8002"]
     environment:
       CATALOGO_URL: http://catalogo:8001
     depends_on: [catalogo]
+    deploy:
+      replicas: 3
 
   asistente:
     build: ./servicios/asistente
-    ports: ["8003:8003"]
     environment:
       CATALOGO_URL: http://catalogo:8001
     depends_on: [catalogo]
+    deploy:
+      replicas: 2
 
   gateway:
     build: ./servicios/gateway
