@@ -99,7 +99,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       backgroundColor: AppColores.superficie,
       constraints: const BoxConstraints(maxWidth: 640),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
       ),
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
@@ -122,7 +122,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
               controller: _busquedaController,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Buscar herramienta, marca o tipo…',
+                hintText: 'Buscar por nombre, marca o tipo',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _busquedaController.text.isEmpty
                     ? null
@@ -131,19 +131,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                         icon: const Icon(Icons.close, size: 18),
                         onPressed: () => setState(_busquedaController.clear),
                       ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: const BorderSide(color: AppColores.borde),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: const BorderSide(color: AppColores.borde),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide:
-                      const BorderSide(color: AppColores.naranja, width: 1.6),
-                ),
               ),
             ),
           ),
@@ -167,7 +154,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
               height: 50,
               decoration: BoxDecoration(
                 color: AppColores.superficie,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: AppColores.borde),
               ),
               child: const Icon(Icons.swap_vert),
@@ -187,7 +174,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   Widget _filtros() {
     final categorias = _categorias;
     return SizedBox(
-      height: 52,
+      height: 54,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
@@ -195,19 +182,12 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
           _chip('Todas', _categoria == null,
               () => setState(() => _categoria = null)),
           for (final c in categorias)
-            _chip(c, _categoria == c, () => setState(() => _categoria = c),
-                icono: iconoCategoria(c)),
+            _chip(c, _categoria == c, () => setState(() => _categoria = c)),
           Padding(
             padding: const EdgeInsets.only(left: 4),
             child: FilterChip(
               label: const Text('Solo disponibles'),
               selected: _soloDisponibles,
-              showCheckmark: false,
-              avatar: Icon(
-                Icons.inventory_2_outlined,
-                size: 16,
-                color: _soloDisponibles ? Colors.white : AppColores.exito,
-              ),
               onSelected: (v) => setState(() => _soloDisponibles = v),
             ),
           ),
@@ -216,19 +196,13 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     );
   }
 
-  Widget _chip(String texto, bool activo, VoidCallback onTap,
-      {IconData? icono}) {
+  Widget _chip(String texto, bool activo, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         label: Text(texto),
         selected: activo,
         showCheckmark: false,
-        avatar: icono == null
-            ? null
-            : Icon(icono,
-                size: 16,
-                color: activo ? Colors.white : AppColores.textoSecundario),
         onSelected: (_) => onTap(),
       ),
     );
@@ -249,10 +223,9 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 opacity: sinStock ? 0.45 : 1,
                 child: ImagenHerramienta(
                   assetPath: h.assetImagen,
-                  size: 96,
-                  borderRadius: 14,
-                  fallbackColor:
-                      sinStock ? AppColores.peligro : AppColores.naranja,
+                  size: 92,
+                  borderRadius: 4,
+                  fallbackColor: AppColores.textoSecundario,
                 ),
               ),
               const SizedBox(width: 14),
@@ -261,71 +234,57 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      h.subcategoriaNombre.isEmpty
-                          ? h.categoriaNombre
-                          : h.subcategoriaNombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColores.naranja,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
                       h.nombre,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          height: 1.2),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 17,
+                          height: 1.15),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      [h.marca, h.potencia]
+                      [h.marca, h.potencia, h.subcategoriaNombre]
                           .where((s) => s.isNotEmpty)
                           .join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          color: AppColores.textoSecundario, fontSize: 12.5),
+                          color: AppColores.textoSecundario, fontSize: 14),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                      spacing: 14,
+                      runSpacing: 2,
                       children: [
                         InsigniaStock(stock: h.stock),
                         InsigniaRiesgo(
                             nivel: h.nivelRiesgo, etiqueta: h.nivelRiesgoLabel),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
                           dinero(h.precioDia),
                           style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w900),
+                              fontSize: 19, fontWeight: FontWeight.w700),
                         ),
                         const Text(
-                          ' /día',
+                          ' por día',
                           style: TextStyle(
-                              fontSize: 12.5,
-                              color: AppColores.textoSecundario),
+                              fontSize: 14, color: AppColores.textoSecundario),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Depósito ${dinero(h.depositoGarantia)}',
+                            'depósito ${dinero(h.depositoGarantia)}',
                             textAlign: TextAlign.right,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 13.5,
                                 color: AppColores.textoSecundario),
                           ),
                         ),
@@ -347,8 +306,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     }
     if (_error.isNotEmpty) {
       return EstadoVacio(
-        icono: Icons.wifi_off,
-        titulo: 'No pudimos cargar el catálogo',
+        titulo: 'No se pudo cargar el catálogo',
         mensaje: _error.replaceFirst('Exception: ', ''),
         accion: 'Reintentar',
         onAccion: _cargarCatalogo,
@@ -357,7 +315,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     final lista = _filtradas;
     if (lista.isEmpty) {
       return const EstadoVacio(
-        icono: Icons.search_off,
         titulo: 'Sin resultados',
         mensaje: 'Prueba con otra palabra o quita los filtros.',
       );
@@ -378,7 +335,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   '${lista.length} herramienta${lista.length == 1 ? '' : 's'}'
                   '${_categoria != null ? ' en $_categoria' : ''}',
                   style: const TextStyle(
-                      fontSize: 13, color: AppColores.textoSecundario),
+                      fontSize: 14, color: AppColores.textoSecundario),
                 ),
               ),
             ),
@@ -387,15 +344,15 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
               sliver: columnas == 1
                   ? SliverList.separated(
                       itemCount: lista.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (_, i) => _construirTarjeta(lista[i]),
                     )
                   : SliverGrid(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: columnas,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        mainAxisExtent: 176,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                        mainAxisExtent: 160,
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (_, i) => _construirTarjeta(lista[i]),
@@ -444,159 +401,64 @@ class _DetalleHerramienta extends StatelessWidget {
       children: [
         Center(
           child: ImagenHerramienta(
-              assetPath: h.assetImagen, size: 200, borderRadius: 20),
+              assetPath: h.assetImagen, size: 200, borderRadius: 6),
         ),
         const SizedBox(height: 16),
         Text(
-          '${h.categoriaNombre} · ${h.subcategoriaNombre}',
-          style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: AppColores.naranja),
+          '${h.categoriaNombre} / ${h.subcategoriaNombre}',
+          style:
+              const TextStyle(fontSize: 14, color: AppColores.textoSecundario),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(h.nombre,
             style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.w900, height: 1.15)),
-        const SizedBox(height: 4),
+                fontSize: 24, fontWeight: FontWeight.w700, height: 1.15)),
+        const SizedBox(height: 2),
         Text(h.marca,
             style: const TextStyle(
-                fontSize: 14, color: AppColores.textoSecundario)),
-        const SizedBox(height: 12),
+                fontSize: 16, color: AppColores.textoSecundario)),
+        const SizedBox(height: 10),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 16,
+          runSpacing: 4,
           children: [
             InsigniaStock(stock: h.stock),
             InsigniaRiesgo(nivel: h.nivelRiesgo, etiqueta: h.nivelRiesgoLabel),
           ],
         ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColores.fondo,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Precio por día',
-                        style: TextStyle(
-                            fontSize: 12, color: AppColores.textoSecundario)),
-                    Text(
-                      '${dinero(h.precioDia, decimales: 2)} MXN',
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w900),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    const Text('Depósito en sucursal',
-                        style: TextStyle(
-                            fontSize: 12, color: AppColores.textoSecundario)),
-                    Text(
-                      '${dinero(h.depositoGarantia, decimales: 2)} MXN',
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 2.3,
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            _Especificacion(Icons.bolt_outlined, 'Potencia', h.potencia),
-            _Especificacion(
-                Icons.power_outlined, 'Alimentación', h.alimentacionLabel),
-            _Especificacion(
-                Icons.workspace_premium_outlined, 'Gama', h.gamaLabel),
-            _Especificacion(
-                Icons.inventory_2_outlined, 'Stock', '${h.stock} unidad(es)'),
+            Text(dinero(h.precioDia, decimales: 2),
+                style:
+                    const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+            const Text(' MXN por día',
+                style:
+                    TextStyle(fontSize: 15, color: AppColores.textoSecundario)),
           ],
         ),
-        if (h.eppRequerido.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Aviso(
-            texto: 'Equipo de protección incluido: ${h.eppRequerido}',
-            color: AppColores.alerta,
-            fondo: AppColores.alertaSuave,
-            icono: Icons.health_and_safety_outlined,
-          ),
-        ],
+        const Divider(height: 28),
+        FilaDato('Depósito en sucursal',
+            '${dinero(h.depositoGarantia, decimales: 2)} MXN'),
+        FilaDato('Potencia', h.potencia.isEmpty ? '—' : h.potencia),
+        FilaDato('Alimentación',
+            h.alimentacionLabel.isEmpty ? '—' : h.alimentacionLabel),
+        FilaDato('Gama', h.gamaLabel.isEmpty ? '—' : h.gamaLabel),
+        FilaDato('Stock', '${h.stock} unidad(es)'),
+        if (h.eppRequerido.isNotEmpty)
+          FilaDato('Equipo de protección', h.eppRequerido),
         if (h.descripcion.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          const Text('Descripción',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-          const SizedBox(height: 6),
+          const Divider(height: 28),
           Text(h.descripcion,
-              style: const TextStyle(
-                  fontSize: 14, height: 1.45, color: AppColores.texto)),
+              style: const TextStyle(fontSize: 15.5, height: 1.45)),
         ],
         const SizedBox(height: 20),
-        FilledButton(
+        OutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cerrar'),
         ),
       ],
-    );
-  }
-}
-
-class _Especificacion extends StatelessWidget {
-  final IconData icono;
-  final String etiqueta;
-  final String valor;
-  const _Especificacion(this.icono, this.etiqueta, this.valor);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColores.borde),
-      ),
-      child: Row(
-        children: [
-          Icon(icono, size: 20, color: AppColores.textoSecundario),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(etiqueta,
-                    style: const TextStyle(
-                        fontSize: 11, color: AppColores.textoSecundario)),
-                Text(
-                  valor.isEmpty ? '—' : valor,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

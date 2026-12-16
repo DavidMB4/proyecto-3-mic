@@ -124,7 +124,7 @@ void main() {
               });
             }));
 
-    expect(find.text('Ajustado por seguridad / stock'), findsOneWidget);
+    expect(find.text('Ajustado por reglas'), findsOneWidget);
     expect(find.text('Confirmar apartado'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

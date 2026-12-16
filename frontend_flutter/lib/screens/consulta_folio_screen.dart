@@ -118,8 +118,7 @@ class _ConsultaFolioScreenState extends State<ConsultaFolioScreen> {
                   const Padding(
                     padding: EdgeInsets.only(top: 24),
                     child: EstadoVacio(
-                      icono: Icons.receipt_long_outlined,
-                      titulo: 'Consulta tu apartado',
+                      titulo: 'Aún no has buscado ningún folio',
                       mensaje:
                           'Escribe el folio que te dimos al apartar para ver su estado o registrar la devolución.',
                     ),
@@ -152,14 +151,12 @@ class _ConsultaFolioScreenState extends State<ConsultaFolioScreen> {
               decoration: const InputDecoration(
                 labelText: 'Código de folio',
                 hintText: 'Ej. PER-202612-0001',
-                prefixIcon: Icon(Icons.confirmation_number_outlined),
               ),
             ),
             const SizedBox(height: 12),
-            FilledButton.icon(
-              icon: const Icon(Icons.search),
-              label: const Text('Buscar'),
+            FilledButton(
               onPressed: _cargando ? null : _buscarFolio,
+              child: const Text('Buscar'),
             ),
           ],
         ),
@@ -182,56 +179,37 @@ class _ConsultaFolioScreenState extends State<ConsultaFolioScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'FOLIO',
-                        style: TextStyle(
-                          fontSize: 11,
-                          letterSpacing: 0.8,
-                          fontWeight: FontWeight.w700,
-                          color: AppColores.textoSecundario,
-                        ),
-                      ),
                       Text(
                         r.codigoFolio,
                         style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w900),
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5),
                       ),
                       Text(
                         'Registro #${r.folio}${r.fechaCreacion.isNotEmpty ? ' · ${_fecha(r.fechaCreacion)}' : ''}',
                         style: const TextStyle(
-                            fontSize: 12, color: AppColores.textoSecundario),
+                            fontSize: 14, color: AppColores.textoSecundario),
                       ),
                     ],
                   ),
                 ),
-                Insignia(
-                  texto: r.estado,
-                  icono: devuelta
-                      ? Icons.assignment_turned_in_outlined
-                      : Icons.schedule,
-                  color: devuelta ? AppColores.info : AppColores.exito,
-                  fondo:
-                      devuelta ? AppColores.infoSuave : AppColores.exitoSuave,
-                ),
+                Estado(r.estado,
+                    color: devuelta ? AppColores.info : AppColores.exito),
               ],
             ),
             const SizedBox(height: 16),
             _LineaTiempo(devuelta: devuelta),
             const SizedBox(height: 16),
             if (r.herramientaId > 0)
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColores.fondo,
-                  borderRadius: BorderRadius.circular(14),
-                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
                     ImagenHerramienta(
                       assetPath: r.assetImagen,
-                      size: 64,
-                      borderRadius: 12,
-                      fondo: Colors.white,
+                      size: 56,
+                      borderRadius: 4,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -240,14 +218,16 @@ class _ConsultaFolioScreenState extends State<ConsultaFolioScreen> {
                         children: [
                           Text(r.herramienta,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 15)),
+                                  fontWeight: FontWeight.w600, fontSize: 16)),
                           Text(
-                            [r.marca, r.categoria, r.subcategoria]
-                                .where((s) => s.isNotEmpty)
-                                .join(' · '),
+                            [
+                              r.marca,
+                              _bonito(r.categoria),
+                              _bonito(r.subcategoria)
+                            ].where((s) => s.isNotEmpty).join(' · '),
                             style: const TextStyle(
                                 color: AppColores.textoSecundario,
-                                fontSize: 12.5),
+                                fontSize: 14),
                           ),
                         ],
                       ),
@@ -265,38 +245,40 @@ class _ConsultaFolioScreenState extends State<ConsultaFolioScreen> {
             if (r.eppRequerido.isNotEmpty)
               FilaDato('EPP requerido', r.eppRequerido),
             const Divider(height: 24),
-            const Text('Decisión de la IA',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-            const SizedBox(height: 4),
             FilaDato('Confianza del modelo',
-                '${(r.confianzaModelo * 100).toInt()}%'),
+                '${(r.confianzaModelo * 100).toInt()} %'),
             FilaDato(
-              '¿Intervino una regla?',
+              'Ajustado por reglas',
               r.corregidoPorReglas ? 'Sí' : 'No',
-              colorValor:
-                  r.corregidoPorReglas ? AppColores.alerta : AppColores.exito,
+              colorValor: r.corregidoPorReglas ? AppColores.alerta : null,
             ),
             if (r.motivoRegla.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Aviso.info(r.motivoRegla),
+              Text(r.motivoRegla,
+                  style: const TextStyle(
+                      fontSize: 14.5,
+                      height: 1.4,
+                      color: AppColores.textoSecundario)),
             ],
             if (!devuelta) ...[
               const SizedBox(height: 16),
-              OutlinedButton.icon(
+              OutlinedButton(
                 onPressed: _cargando ? null : _registrarDevolucion,
-                icon: _cargando
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.assignment_return_outlined),
-                label: const Text('Registrar devolución en sucursal'),
+                child: Text(_cargando
+                    ? 'Registrando…'
+                    : 'Registrar devolución en sucursal'),
               ),
             ],
           ],
         ),
       ),
     );
+  }
+
+  String _bonito(String slug) {
+    if (slug.isEmpty) return slug;
+    final t = slug.replaceAll('_', ' ');
+    return t[0].toUpperCase() + t.substring(1);
   }
 
   String _fecha(String iso) {
@@ -328,19 +310,26 @@ class _LineaTiempo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget paso(String texto, bool hecho, bool actual) {
-      final color = hecho ? AppColores.exito : const Color(0xFFC4BEB5);
+      final color = hecho ? AppColores.texto : const Color(0xFFB5B0A8);
       return Expanded(
         child: Column(
           children: [
-            Icon(hecho ? Icons.check_circle : Icons.radio_button_unchecked,
-                color: color, size: 22),
-            const SizedBox(height: 4),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: hecho ? color : AppColores.superficie,
+                shape: BoxShape.circle,
+                border: Border.all(color: color, width: 2),
+              ),
+            ),
+            const SizedBox(height: 6),
             Text(
               texto,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: actual ? FontWeight.w800 : FontWeight.w500,
+                fontSize: 13.5,
+                fontWeight: actual ? FontWeight.w700 : FontWeight.w400,
                 color: hecho ? AppColores.texto : AppColores.textoSecundario,
               ),
             ),
@@ -351,9 +340,9 @@ class _LineaTiempo extends StatelessWidget {
 
     Widget linea(bool hecha) => Expanded(
           child: Container(
-            margin: const EdgeInsets.only(bottom: 18),
-            height: 2,
-            color: hecha ? AppColores.exito : AppColores.borde,
+            margin: const EdgeInsets.only(bottom: 22),
+            height: 1.5,
+            color: hecha ? AppColores.texto : AppColores.borde,
           ),
         );
 

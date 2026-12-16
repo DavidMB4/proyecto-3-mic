@@ -21,10 +21,10 @@ class _Mensaje {
 /// Preguntas de ejemplo: cubren las intenciones con que se entrenó el asistente
 /// (catálogo, cómo rentar, rastreo de folio y recomendador).
 const _sugerencias = [
-  (Icons.handyman_outlined, '¿Qué herramientas tienen en renta?'),
-  (Icons.storefront_outlined, '¿Cómo funciona la renta en tienda?'),
-  (Icons.receipt_long_outlined, '¿Cómo consulto mi folio?'),
-  (Icons.auto_awesome_outlined, '¿Qué me recomiendas para cortar madera?'),
+  '¿Qué herramientas tienen en renta?',
+  '¿Cómo funciona la renta en tienda?',
+  '¿Cómo consulto mi folio?',
+  '¿Qué me recomiendas para cortar madera?',
 ];
 
 class _AsistenteScreenState extends State<AsistenteScreen> {
@@ -112,72 +112,39 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
 
   Widget _bienvenida() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
       children: [
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColores.naranja,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child:
-                const Icon(Icons.support_agent, color: Colors.white, size: 34),
-          ),
-        ),
-        const SizedBox(height: 16),
         const Text(
-          '¿En qué te ayudo hoy?',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+          'Asistente de la tienda',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Soy el asistente de Renta de Herramientas. Puedo ayudarte a buscar tu folio, '
-          'consultar el catálogo o explicarte cómo funciona el recomendador.',
-          textAlign: TextAlign.center,
+          'Pregunta por el catálogo, cómo rentar, tu folio o qué herramienta '
+          'te conviene. Contesta con lo que hay registrado en la tienda.',
           style: TextStyle(
-              fontSize: 14, color: AppColores.textoSecundario, height: 1.4),
+              fontSize: 15.5, color: AppColores.textoSecundario, height: 1.4),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
         const Text(
-          'Prueba con',
-          style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColores.textoSecundario),
+          'Preguntas frecuentes',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 8),
-        for (final (icono, texto) in _sugerencias)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Material(
-              color: AppColores.superficie,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _enviar(texto),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColores.borde),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(icono, size: 20, color: AppColores.naranja),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(texto,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
-                      ),
-                      const Icon(Icons.north_east,
-                          size: 16, color: AppColores.textoSecundario),
-                    ],
-                  ),
+        const SizedBox(height: 4),
+        for (final texto in _sugerencias)
+          InkWell(
+            onTap: () => _enviar(texto),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppColores.borde)),
+              ),
+              child: Text(
+                texto,
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  color: AppColores.naranja,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -192,7 +159,14 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       itemCount: _mensajes.length + (_cargando ? 1 : 0),
       itemBuilder: (context, index) {
-        if (index == _mensajes.length) return const _Escribiendo();
+        if (index == _mensajes.length) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 6),
+            child: Text('Escribiendo…',
+                style:
+                    TextStyle(color: AppColores.textoSecundario, fontSize: 14)),
+          );
+        }
         return _construirBurbuja(_mensajes[index]);
       },
     );
@@ -201,48 +175,31 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
   Widget _construirBurbuja(_Mensaje m) {
     final esUsuario = m.esUsuario;
     final maxAncho =
-        (MediaQuery.sizeOf(context).width * 0.78).clamp(220.0, 520.0);
+        (MediaQuery.sizeOf(context).width * 0.8).clamp(220.0, 540.0);
 
-    final burbuja = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      constraints: BoxConstraints(maxWidth: maxAncho),
-      decoration: BoxDecoration(
-        color: esUsuario
-            ? AppColores.naranja
-            : (m.esError ? AppColores.peligroSuave : AppColores.superficie),
-        border: esUsuario ? null : Border.all(color: AppColores.borde),
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(18),
-          topRight: const Radius.circular(18),
-          bottomLeft: Radius.circular(esUsuario ? 18 : 4),
-          bottomRight: Radius.circular(esUsuario ? 4 : 18),
-        ),
-      ),
-      child: Text(
-        m.texto,
-        style: TextStyle(
+    return Align(
+      alignment: esUsuario ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        constraints: BoxConstraints(maxWidth: maxAncho),
+        decoration: BoxDecoration(
           color: esUsuario
-              ? Colors.white
-              : (m.esError ? AppColores.peligro : AppColores.texto),
-          fontSize: 14,
-          height: 1.4,
+              ? AppColores.texto
+              : (m.esError ? AppColores.peligroSuave : AppColores.superficie),
+          border: esUsuario ? null : Border.all(color: AppColores.borde),
+          borderRadius: BorderRadius.circular(8),
         ),
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment:
-            esUsuario ? MainAxisAlignment.end : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (!esUsuario) ...[
-            const _Avatar(),
-            const SizedBox(width: 8),
-          ],
-          Flexible(child: burbuja),
-        ],
+        child: Text(
+          m.texto,
+          style: TextStyle(
+            color: esUsuario
+                ? Colors.white
+                : (m.esError ? AppColores.peligro : AppColores.texto),
+            fontSize: 15.5,
+            height: 1.4,
+          ),
+        ),
       ),
     );
   }
@@ -251,115 +208,37 @@ class _AsistenteScreenState extends State<AsistenteScreen> {
     final vacio = _controlador.text.trim().isEmpty;
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-        child: Container(
-          padding: const EdgeInsets.only(left: 6, right: 6),
-          decoration: BoxDecoration(
-            color: AppColores.superficie,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: AppColores.borde),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controlador,
-                  textInputAction: TextInputAction.send,
-                  minLines: 1,
-                  maxLines: 4,
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _enviar(),
-                  decoration: const InputDecoration(
-                    hintText: 'Escribe tu pregunta…',
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                  ),
-                ),
-              ),
-              IconButton.filled(
-                tooltip: 'Enviar',
-                onPressed: vacio || _cargando ? null : () => _enviar(),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColores.naranja,
-                  disabledBackgroundColor: const Color(0xFFE9E4DC),
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(Icons.arrow_upward_rounded, size: 20),
-              ),
-            ],
-          ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: const BoxDecoration(
+          color: AppColores.superficie,
+          border: Border(top: BorderSide(color: AppColores.borde)),
         ),
-      ),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-          color: AppColores.naranja, borderRadius: BorderRadius.circular(9)),
-      child: const Icon(Icons.support_agent, color: Colors.white, size: 17),
-    );
-  }
-}
-
-class _Escribiendo extends StatelessWidget {
-  const _Escribiendo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          const _Avatar(),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColores.superficie,
-              border: Border.all(color: AppColores.borde),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(18),
-                topRight: Radius.circular(18),
-                bottomRight: Radius.circular(18),
-                bottomLeft: Radius.circular(4),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _controlador,
+                textInputAction: TextInputAction.send,
+                minLines: 1,
+                maxLines: 4,
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _enviar(),
+                decoration:
+                    const InputDecoration(hintText: 'Escribe tu pregunta'),
               ),
             ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2)),
-                SizedBox(width: 10),
-                Text('Escribiendo…',
-                    style: TextStyle(
-                        color: AppColores.textoSecundario, fontSize: 13)),
-              ],
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 50,
+              child: FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size(84, 50)),
+                onPressed: vacio || _cargando ? null : () => _enviar(),
+                child: const Text('Enviar'),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

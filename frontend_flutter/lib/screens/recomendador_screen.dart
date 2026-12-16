@@ -305,10 +305,9 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const TituloSeccion(
-              paso: 'Paso 1 de 2',
-              titulo: '¿Qué trabajo vas a hacer?',
+              titulo: '1. ¿Qué trabajo vas a hacer?',
               subtitulo:
-                  'Cuéntanos del trabajo y la IA elige la herramienta adecuada.',
+                  'Con estos datos el modelo elige qué herramienta rentarte.',
             ),
             const SizedBox(height: 20),
             const EtiquetaCampo('Categoría'),
@@ -317,16 +316,10 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
               runSpacing: 8,
               children: _categorias.map((c) {
                 final slug = c['slug'] as String;
-                final activa = slug == _categoria;
                 return ChoiceChip(
                   label: Text(c['nombre'] as String),
-                  selected: activa,
+                  selected: slug == _categoria,
                   showCheckmark: false,
-                  avatar: Icon(
-                    iconoCategoria(slug),
-                    size: 17,
-                    color: activa ? Colors.white : AppColores.textoSecundario,
-                  ),
                   onSelected: bloqueado
                       ? null
                       : (_) => setState(() {
@@ -371,53 +364,35 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
               valor: _intensidad,
               alCambiar: (v) => _intensidad = v,
               opciones: const [
-                (
-                  'ligero',
-                  Icons.home_repair_service_outlined,
-                  'Ligero',
-                  'Arreglo puntual en casa'
-                ),
-                (
-                  'medio',
-                  Icons.handyman_outlined,
-                  'Medio',
-                  'Remodelación o uso moderado'
-                ),
-                (
-                  'pesado',
-                  Icons.construction,
-                  'Pesado',
-                  'Obra ruda o uso continuo'
-                ),
+                ('ligero', 'Ligero', 'un arreglo puntual en casa'),
+                ('medio', 'Medio', 'remodelación o uso moderado'),
+                ('pesado', 'Pesado', 'obra ruda o uso continuo'),
               ],
             ),
-            const SizedBox(height: 10),
-            const EtiquetaCampo('¿Dónde vas a trabajar?'),
+            const SizedBox(height: 12),
+            const EtiquetaCampo('Lugar de trabajo'),
             ..._opciones(
               valor: _areaTrabajo,
               alCambiar: (v) => _areaTrabajo = v,
               opciones: const [
                 (
                   'interior_cerrado',
-                  Icons.meeting_room_outlined,
                   'Interior cerrado',
-                  'Con enchufe y poca ventilación'
+                  'con enchufe y poca ventilación'
                 ),
                 (
                   'exterior_abierto',
-                  Icons.wb_sunny_outlined,
                   'Exterior abierto',
-                  'Con enchufe y buena ventilación'
+                  'con enchufe y buena ventilación'
                 ),
                 (
                   'sin_corriente',
-                  Icons.power_off_outlined,
                   'Sin toma de corriente',
-                  'En altura o terreno abierto'
+                  'en altura o terreno abierto'
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             LayoutBuilder(
               builder: (context, constraints) {
                 final dias = _campoDias();
@@ -439,12 +414,11 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
               },
             ),
             const SizedBox(height: 22),
-            FilledButton.icon(
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('Consultar recomendación'),
+            FilledButton(
               onPressed: _cargando || subcategorias.isEmpty
                   ? null
                   : _pedirRecomendacion,
+              child: const Text('Consultar recomendación'),
             ),
           ],
         ),
@@ -455,14 +429,13 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
   List<Widget> _opciones({
     required String valor,
     required void Function(String) alCambiar,
-    required List<(String, IconData, String, String)> opciones,
+    required List<(String, String, String)> opciones,
   }) {
     return [
-      for (final (clave, icono, titulo, descripcion) in opciones)
+      for (final (clave, titulo, descripcion) in opciones)
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: 6),
           child: TarjetaOpcion(
-            icono: icono,
             titulo: titulo,
             descripcion: descripcion,
             seleccionada: valor == clave,
@@ -478,14 +451,16 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
   }
 
   Widget _campoDias() {
-    Widget boton(IconData icono, int delta, String tip) =>
-        IconButton.filledTonal(
+    Widget boton(IconData icono, int delta, String tip) => IconButton.outlined(
           tooltip: tip,
           onPressed: _cargando ? null : () => _cambiarDias(delta),
           icon: Icon(icono, size: 18),
           style: IconButton.styleFrom(
-            backgroundColor: AppColores.fondo,
             foregroundColor: AppColores.texto,
+            side: const BorderSide(color: AppColores.borde),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            minimumSize: const Size(48, 50),
           ),
         );
 
@@ -496,9 +471,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: boton(Icons.remove, -1, 'Un día menos')),
+            boton(Icons.remove, -1, 'Un día menos'),
             const SizedBox(width: 6),
             Expanded(
               child: TextField(
@@ -507,7 +480,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
                 style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
                   hintText: '1-30',
                   errorText: _errorDias,
@@ -520,9 +493,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
               ),
             ),
             const SizedBox(width: 6),
-            Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: boton(Icons.add, 1, 'Un día más')),
+            boton(Icons.add, 1, 'Un día más'),
           ],
         ),
       ],
@@ -565,27 +536,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
   Widget _construirTarjetaRecomendacion() {
     final rec = _recomendacion!;
     final sinStock = rec.herramientaId == null || rec.stock <= 0;
-
-    final (String etiqueta, IconData icono, Color color, Color fondo) = sinStock
-        ? (
-            'Sin stock en esta subcategoría',
-            Icons.block,
-            AppColores.peligro,
-            AppColores.peligroSuave
-          )
-        : rec.corregidoPorReglas
-            ? (
-                'Ajustado por seguridad / stock',
-                Icons.shield_outlined,
-                AppColores.alerta,
-                AppColores.alertaSuave
-              )
-            : (
-                'Sugerencia directa de la IA',
-                Icons.auto_awesome,
-                AppColores.exito,
-                AppColores.exitoSuave
-              );
+    final confianza = '${(rec.confianza * 100).toInt()} %';
 
     final detalles = <String>[
       rec.marca,
@@ -596,209 +547,151 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
 
     return Card(
       key: _claveResultado,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            color: fondo,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            child: Row(
-              children: [
-                Icon(icono, size: 18, color: color),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(etiqueta,
-                      style:
-                          TextStyle(fontWeight: FontWeight.w800, color: color)),
-                ),
-                Text(
-                  '${(rec.confianza * 100).toInt()}% confianza',
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: color),
-                ),
-              ],
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              sinStock ? 'No hay stock en este tipo' : 'Recomendación',
+              style: const TextStyle(
+                  fontSize: 15, color: AppColores.textoSecundario),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
+            const SizedBox(height: 10),
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (!sinStock) ...[
-                      ImagenHerramienta(
-                          assetPath: rec.assetImagen,
-                          size: 112,
-                          borderRadius: 16),
-                      const SizedBox(width: 16),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'TE RECOMENDAMOS',
-                            style: TextStyle(
-                              fontSize: 11,
-                              letterSpacing: 0.8,
-                              fontWeight: FontWeight.w700,
-                              color: AppColores.textoSecundario,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            rec.eleccion,
-                            style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w900,
-                                height: 1.15),
-                          ),
-                          if (!sinStock && detalles.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              detalles.join(' · '),
-                              style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColores.textoSecundario),
-                            ),
-                          ],
-                          if (!sinStock) ...[
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              children: [
-                                InsigniaStock(stock: rec.stock),
-                                if (rec.nivelRiesgo.isNotEmpty)
-                                  InsigniaRiesgo(nivel: rec.nivelRiesgo),
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: rec.confianza.clamp(0.0, 1.0),
-                    minHeight: 6,
-                    color: color,
-                    backgroundColor: AppColores.fondo,
-                  ),
-                ),
                 if (!sinStock) ...[
-                  const SizedBox(height: 14),
-                  Row(
+                  ImagenHerramienta(
+                      assetPath: rec.assetImagen, size: 104, borderRadius: 6),
+                  const SizedBox(width: 16),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Cifra(etiqueta: 'Por día', valor: dinero(rec.precioDia)),
-                      _Cifra(
-                          etiqueta: 'Depósito',
-                          valor: dinero(rec.depositoGarantia)),
-                      _Cifra(
-                          etiqueta: 'Por $_duracionDias día(s)',
-                          valor: dinero(rec.precioDia * _duracionDias)),
+                      Text(
+                        rec.eleccion,
+                        style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            height: 1.15),
+                      ),
+                      if (!sinStock && detalles.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          detalles.join(' · '),
+                          style: const TextStyle(
+                              fontSize: 14.5,
+                              color: AppColores.textoSecundario),
+                        ),
+                      ],
+                      if (!sinStock) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 4,
+                          children: [
+                            InsigniaStock(stock: rec.stock),
+                            if (rec.nivelRiesgo.isNotEmpty)
+                              InsigniaRiesgo(nivel: rec.nivelRiesgo),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
-                ],
-                if (rec.eppRequerido.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Aviso(
-                    texto: 'EPP requerido / incluido: ${rec.eppRequerido}',
-                    color: AppColores.alerta,
-                    fondo: AppColores.alertaSuave,
-                    icono: Icons.health_and_safety_outlined,
-                  ),
-                ],
-                if (rec.motivo.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Aviso.info(rec.motivo),
-                ],
-                if (rec.corregidoPorReglas &&
-                    rec.preferidoPorModelo.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'El modelo prefería originalmente: ${rec.preferidoPorModelo}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColores.textoSecundario,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-                if (rec.ranking.isNotEmpty) ...[
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Otras opciones que consideró la IA',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-                  ),
-                  const SizedBox(height: 8),
-                  ...rec.ranking.map(_filaRanking),
-                ],
+                ),
               ],
             ),
-          ),
-        ],
+            if (!sinStock) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  _Cifra(etiqueta: 'Por día', valor: dinero(rec.precioDia)),
+                  _Cifra(
+                      etiqueta: 'Depósito',
+                      valor: dinero(rec.depositoGarantia)),
+                  _Cifra(
+                      etiqueta: 'Por $_duracionDias día(s)',
+                      valor: dinero(rec.precioDia * _duracionDias)),
+                ],
+              ),
+            ],
+            const Divider(height: 28),
+            FilaDato('Confianza del modelo', confianza),
+            if (rec.corregidoPorReglas)
+              FilaDato(
+                'Ajustado por reglas',
+                rec.preferidoPorModelo.isNotEmpty
+                    ? 'Sí (prefería ${rec.preferidoPorModelo})'
+                    : 'Sí',
+                colorValor: AppColores.alerta,
+              ),
+            if (rec.eppRequerido.isNotEmpty)
+              FilaDato('Equipo de protección', rec.eppRequerido),
+            if (rec.motivo.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                rec.motivo,
+                style: const TextStyle(
+                    fontSize: 14.5,
+                    height: 1.4,
+                    color: AppColores.textoSecundario),
+              ),
+            ],
+            if (rec.ranking.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              const Text(
+                'Otras opciones que evaluó',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+              ),
+              const SizedBox(height: 4),
+              ...rec.ranking.map(_filaRanking),
+            ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _filaRanking(ElementoRanking item) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColores.borde)),
+      ),
       child: Row(
         children: [
           if (item.herramientaId > 0) ...[
             ImagenHerramienta(
-                assetPath: item.assetImagen, size: 40, borderRadius: 10),
+                assetPath: item.assetImagen, size: 40, borderRadius: 4),
             const SizedBox(width: 10),
           ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.opcion,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    Text(
-                      '${(item.confianza * 100).toInt()}%',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 13),
-                    ),
-                  ],
+                Text(
+                  item.opcion,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w500),
                 ),
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: item.confianza.clamp(0.0, 1.0),
-                    minHeight: 4,
-                    color: AppColores.naranja,
-                    backgroundColor: AppColores.fondo,
-                  ),
-                ),
-                const SizedBox(height: 3),
                 Text(
                   '${item.stock <= 0 ? 'Agotada' : '${item.stock} en stock'} · ${dinero(item.precioDia)}/día',
                   style: const TextStyle(
-                      fontSize: 11.5, color: AppColores.textoSecundario),
+                      fontSize: 13.5, color: AppColores.textoSecundario),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${(item.confianza * 100).toInt()} %',
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
             ),
           ),
         ],
@@ -817,34 +710,22 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const TituloSeccion(
-              paso: 'Paso 2 de 2',
-              titulo: 'Aparta y recoge en sucursal',
+              titulo: '2. Aparta y recoge en sucursal',
               subtitulo:
                   'Pagas al recoger. El depósito se te devuelve al regresar el equipo.',
             ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColores.fondo,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(
-                children: [
-                  FilaDato(
-                    '${dinero(rec.precioDia, decimales: 2)} × $_duracionDias día(s)',
-                    '${dinero(totalEstimado, decimales: 2)} MXN',
-                  ),
-                  FilaDato('Depósito reembolsable',
-                      '${dinero(rec.depositoGarantia, decimales: 2)} MXN'),
-                  const Divider(height: 12),
-                  FilaDato(
-                    'Pagas en sucursal',
-                    '${dinero(totalEstimado + rec.depositoGarantia, decimales: 2)} MXN',
-                    resaltado: true,
-                  ),
-                ],
-              ),
+            const SizedBox(height: 12),
+            FilaDato(
+              '${dinero(rec.precioDia, decimales: 2)} × $_duracionDias día(s)',
+              '${dinero(totalEstimado, decimales: 2)} MXN',
+            ),
+            FilaDato('Depósito reembolsable',
+                '${dinero(rec.depositoGarantia, decimales: 2)} MXN'),
+            const Divider(height: 14),
+            FilaDato(
+              'Pagas en sucursal',
+              '${dinero(totalEstimado + rec.depositoGarantia, decimales: 2)} MXN',
+              resaltado: true,
             ),
             const SizedBox(height: 16),
             TextField(
@@ -853,29 +734,22 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: 'Tu nombre completo',
-                prefixIcon: const Icon(Icons.person_outline),
                 errorText: _errorCliente,
               ),
               onChanged: (_) {
-                if (_errorCliente != null) setState(() => _errorCliente = null);
+                if (_errorCliente != null) {
+                  setState(() => _errorCliente = null);
+                }
               },
             ),
             const SizedBox(height: 16),
-            FilledButton.icon(
-              icon: _cargando
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
-                    )
-                  : const Icon(Icons.shopping_bag_outlined),
-              label: Text(_cargando
-                  ? 'Apartando herramienta...'
-                  : 'Confirmar apartado'),
+            FilledButton(
               onPressed: (_cargando || _rentaRegistrada != null)
                   ? null
                   : _confirmarRenta,
+              child: Text(_cargando
+                  ? 'Apartando herramienta...'
+                  : 'Confirmar apartado'),
             ),
           ],
         ),
@@ -888,168 +762,113 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
-        Center(
-          child: Container(
-            width: 76,
-            height: 76,
-            decoration: const BoxDecoration(
-                color: AppColores.exitoSuave, shape: BoxShape.circle),
-            child: const Icon(Icons.check_rounded,
-                size: 44, color: AppColores.exito),
-          ),
-        ),
-        const SizedBox(height: 14),
-        const Text(
-          '¡Apartado Confirmado!',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Presenta este folio en sucursal para pagar y recoger tu equipo.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppColores.textoSecundario),
-        ),
-        const SizedBox(height: 20),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: AppColores.naranjaSuave,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'FOLIO DE APARTADO',
-                              style: TextStyle(
-                                fontSize: 11,
-                                letterSpacing: 0.8,
-                                fontWeight: FontWeight.w700,
-                                color: AppColores.textoSecundario,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              renta.codigoFolio,
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w900,
-                                color: AppColores.naranja,
-                              ),
-                            ),
-                            Text(
-                              'Registro #${renta.folio}',
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColores.textoSecundario),
-                            ),
-                          ],
+                const Row(
+                  children: [
+                    Icon(Icons.check, color: AppColores.exito, size: 22),
+                    SizedBox(width: 6),
+                    Text(
+                      '¡Apartado Confirmado!',
+                      style:
+                          TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Presenta este folio en sucursal para pagar y recoger tu equipo.',
+                  style: TextStyle(
+                      fontSize: 15, color: AppColores.textoSecundario),
+                ),
+                const LineaPunteada(),
+                const Text('Folio',
+                    style: TextStyle(
+                        fontSize: 14, color: AppColores.textoSecundario)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          renta.codigoFolio,
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Copiar folio',
-                        icon: const Icon(Icons.copy_rounded),
-                        onPressed: () {
-                          Clipboard.setData(
-                              ClipboardData(text: renta.codigoFolio));
-                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                            const SnackBar(content: Text('Folio copiado')),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      tooltip: 'Copiar folio',
+                      onPressed: () {
+                        Clipboard.setData(
+                            ClipboardData(text: renta.codigoFolio));
+                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                          const SnackBar(content: Text('Folio copiado')),
+                        );
+                      },
+                      icon: const Icon(Icons.copy, size: 18),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+                Text('Registro #${renta.folio} · ${renta.estado}',
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColores.textoSecundario)),
+                const LineaPunteada(),
                 Row(
                   children: [
                     ImagenHerramienta(
                         assetPath: renta.assetImagen,
-                        size: 64,
-                        borderRadius: 12),
+                        size: 56,
+                        borderRadius: 4),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            renta.herramienta,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 15),
-                          ),
-                          if (renta.marca.isNotEmpty)
-                            Text(renta.marca,
-                                style: const TextStyle(
-                                    color: AppColores.textoSecundario)),
-                        ],
+                      child: Text(
+                        renta.marca.isEmpty
+                            ? renta.herramienta
+                            : '${renta.herramienta} (${renta.marca})',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 16),
                       ),
-                    ),
-                    Insignia(
-                      texto: renta.estado,
-                      color: AppColores.exito,
-                      fondo: AppColores.exitoSuave,
                     ),
                   ],
                 ),
-                const Divider(height: 28),
+                const SizedBox(height: 8),
                 FilaDato('Cliente', renta.cliente),
                 FilaDato('Duración', '${renta.duracionDias} día(s)'),
                 if (renta.eppRequerido.isNotEmpty)
                   FilaDato('EPP incluido', renta.eppRequerido),
                 FilaDato('Depósito en sucursal',
                     '${dinero(renta.depositoGarantia, decimales: 2)} MXN'),
-                const Divider(height: 20),
+                const LineaPunteada(),
                 FilaDato(
                   'Total renta',
                   '${dinero(renta.costoTotal, decimales: 2)} MXN',
                   resaltado: true,
-                  colorValor: AppColores.naranja,
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 16),
-        const Card(
-          child: Padding(
-            padding: EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Próximos pasos',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                SizedBox(height: 10),
-                _Paso(
-                    numero: 1,
-                    texto:
-                        'Ve a sucursal con tu folio y una identificación oficial.'),
-                _Paso(
-                    numero: 2,
-                    texto: 'Paga la renta y deja el depósito reembolsable.'),
-                _Paso(
-                    numero: 3,
-                    texto: 'Al devolver el equipo te regresamos el depósito.'),
-              ],
-            ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            'En sucursal: muestra el folio y una identificación oficial, paga la renta y deja el depósito. '
+            'Te lo regresamos cuando devuelvas el equipo.',
+            style: TextStyle(
+                fontSize: 14.5, height: 1.4, color: AppColores.textoSecundario),
           ),
         ),
-        const SizedBox(height: 20),
-        FilledButton.icon(
-          icon: const Icon(Icons.add_circle_outline),
-          label: const Text('Hacer otra consulta / apartado'),
+        const SizedBox(height: 16),
+        OutlinedButton(
           onPressed: () {
             setState(() {
               _rentaRegistrada = null;
@@ -1058,6 +877,7 @@ class _RecomendadorScreenState extends State<RecomendadorScreen> {
               _error = '';
             });
           },
+          child: const Text('Hacer otra consulta / apartado'),
         ),
       ],
     );
@@ -1077,47 +897,10 @@ class _Cifra extends StatelessWidget {
         children: [
           Text(etiqueta,
               style: const TextStyle(
-                  fontSize: 11.5, color: AppColores.textoSecundario)),
-          const SizedBox(height: 2),
+                  fontSize: 13.5, color: AppColores.textoSecundario)),
           Text(valor,
               style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Paso extends StatelessWidget {
-  final int numero;
-  final String texto;
-  const _Paso({required this.numero, required this.texto});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-                color: AppColores.texto, shape: BoxShape.circle),
-            child: Text(
-              '$numero',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-              child: Text(texto,
-                  style: const TextStyle(fontSize: 13.5, height: 1.4))),
+                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -1129,24 +912,13 @@ class _TarjetaCargando extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
-      child: Padding(
-        padding: EdgeInsets.all(20),
-        child: Row(
-          children: [
-            SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.4)),
-            SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                'Analizando tu trabajo y revisando inventario…',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2.4)),
       ),
     );
   }

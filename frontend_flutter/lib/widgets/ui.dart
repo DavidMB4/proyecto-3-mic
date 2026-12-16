@@ -13,45 +13,33 @@ String dinero(double valor, {int decimales = 0}) {
   return '\$$entero${partes.length > 1 ? '.${partes[1]}' : ''}';
 }
 
-/// Etiqueta en forma de píldora (stock, riesgo, estado...).
-class Insignia extends StatelessWidget {
+/// Dato corto con un punto de color delante (stock, riesgo, estado).
+class Indicador extends StatelessWidget {
   final String texto;
   final Color color;
-  final Color fondo;
-  final IconData? icono;
 
-  const Insignia({
-    super.key,
-    required this.texto,
-    required this.color,
-    required this.fondo,
-    this.icono,
-  });
+  const Indicador({super.key, required this.texto, required this.color});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration:
-          BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(999)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icono != null) ...[
-            Icon(icono, size: 13, color: color),
-            const SizedBox(width: 4),
-          ],
-          Flexible(
-            child: Text(
-              texto,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 11.5, fontWeight: FontWeight.w700, color: color),
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            texto,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13.5, color: AppColores.texto),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -63,13 +51,11 @@ class InsigniaStock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final agotada = stock <= 0;
-    return Insignia(
+    return Indicador(
       texto: agotada
           ? 'Agotada'
           : (stock == 1 ? '1 disponible' : '$stock disponibles'),
-      icono: agotada ? Icons.block : Icons.inventory_2_outlined,
       color: agotada ? AppColores.peligro : AppColores.exito,
-      fondo: agotada ? AppColores.peligroSuave : AppColores.exitoSuave,
     );
   }
 }
@@ -82,11 +68,32 @@ class InsigniaRiesgo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texto = (etiqueta == null || etiqueta!.isEmpty) ? nivel : etiqueta!;
-    return Insignia(
+    return Indicador(
       texto: 'Riesgo ${texto.toLowerCase()}',
-      icono: Icons.shield_outlined,
       color: AppColores.riesgo(nivel),
-      fondo: AppColores.riesgoSuave(nivel),
+    );
+  }
+}
+
+/// Estado escrito tal cual, en un recuadro de borde fino.
+class Estado extends StatelessWidget {
+  final String texto;
+  final Color color;
+  const Estado(this.texto, {super.key, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color),
+      ),
+      child: Text(
+        texto,
+        style:
+            TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+      ),
     );
   }
 }
@@ -95,47 +102,31 @@ class InsigniaRiesgo extends StatelessWidget {
 class TituloSeccion extends StatelessWidget {
   final String titulo;
   final String? subtitulo;
-  final String? paso;
 
-  const TituloSeccion(
-      {super.key, required this.titulo, this.subtitulo, this.paso});
+  const TituloSeccion({super.key, required this.titulo, this.subtitulo});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (paso != null) ...[
-          Text(
-            paso!.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 11.5,
-              letterSpacing: 0.8,
-              fontWeight: FontWeight.w700,
-              color: AppColores.naranja,
-            ),
-          ),
-          const SizedBox(height: 4),
-        ],
         Text(
           titulo,
           style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: AppColores.texto),
+              fontSize: 21, fontWeight: FontWeight.w700, height: 1.15),
         ),
         if (subtitulo != null) ...[
           const SizedBox(height: 4),
           Text(subtitulo!,
               style: const TextStyle(
-                  fontSize: 13.5, color: AppColores.textoSecundario)),
+                  fontSize: 15, color: AppColores.textoSecundario)),
         ],
       ],
     );
   }
 }
 
-/// Etiqueta pequeña encima de un grupo de opciones.
+/// Etiqueta encima de un grupo de opciones.
 class EtiquetaCampo extends StatelessWidget {
   final String texto;
   const EtiquetaCampo(this.texto, {super.key});
@@ -146,18 +137,14 @@ class EtiquetaCampo extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         texto,
-        style: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-            color: AppColores.texto),
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     );
   }
 }
 
-/// Tarjeta seleccionable tipo "radio" con icono, título y descripción.
+/// Opción tipo "radio" con título y descripción.
 class TarjetaOpcion extends StatelessWidget {
-  final IconData icono;
   final String titulo;
   final String descripcion;
   final bool seleccionada;
@@ -165,7 +152,6 @@ class TarjetaOpcion extends StatelessWidget {
 
   const TarjetaOpcion({
     super.key,
-    required this.icono,
     required this.titulo,
     required this.descripcion,
     required this.seleccionada,
@@ -175,59 +161,52 @@ class TarjetaOpcion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: seleccionada ? AppColores.naranjaSuave : AppColores.superficie,
-      borderRadius: BorderRadius.circular(14),
+      color: AppColores.superficie,
+      borderRadius: BorderRadius.circular(6),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(6),
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(6, 8, 14, 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color: seleccionada ? AppColores.naranja : AppColores.borde,
-              width: seleccionada ? 1.6 : 1,
+              color: seleccionada ? AppColores.texto : AppColores.borde,
+              width: seleccionada ? 1.4 : 1,
             ),
           ),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: seleccionada ? AppColores.naranja : AppColores.fondo,
-                  borderRadius: BorderRadius.circular(10),
+              Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(
+                  seleccionada
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  size: 20,
+                  color: seleccionada
+                      ? AppColores.naranja
+                      : const Color(0xFFB5B0A8),
                 ),
-                child: Icon(icono,
-                    size: 20,
-                    color: seleccionada
-                        ? Colors.white
-                        : AppColores.textoSecundario),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 4),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(titulo,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14)),
-                    const SizedBox(height: 2),
-                    Text(
-                      descripcion,
-                      style: const TextStyle(
-                          fontSize: 12.5, color: AppColores.textoSecundario),
-                    ),
-                  ],
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: titulo,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      TextSpan(
+                        text: ' — $descripcion',
+                        style:
+                            const TextStyle(color: AppColores.textoSecundario),
+                      ),
+                    ],
+                  ),
+                  style: const TextStyle(fontSize: 15, height: 1.3),
                 ),
-              ),
-              Icon(
-                seleccionada
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_off,
-                color:
-                    seleccionada ? AppColores.naranja : const Color(0xFFC4BEB5),
               ),
             ],
           ),
@@ -237,53 +216,42 @@ class TarjetaOpcion extends StatelessWidget {
   }
 }
 
-/// Aviso de color (error, éxito, información).
+/// Aviso con una barra de color a la izquierda.
 class Aviso extends StatelessWidget {
   final String texto;
   final Color color;
   final Color fondo;
-  final IconData icono;
 
   const Aviso({
     super.key,
     required this.texto,
     required this.color,
     required this.fondo,
-    required this.icono,
   });
 
   const Aviso.error(this.texto, {super.key})
       : color = AppColores.peligro,
-        fondo = AppColores.peligroSuave,
-        icono = Icons.error_outline;
+        fondo = AppColores.peligroSuave;
 
   const Aviso.exito(this.texto, {super.key})
       : color = AppColores.exito,
-        fondo = AppColores.exitoSuave,
-        icono = Icons.check_circle_outline;
+        fondo = AppColores.exitoSuave;
 
   const Aviso.info(this.texto, {super.key})
-      : color = AppColores.info,
-        fondo = AppColores.infoSuave,
-        icono = Icons.info_outline;
+      : color = AppColores.borde,
+        fondo = AppColores.fondo;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration:
-          BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icono, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(texto,
-                style: TextStyle(color: color, fontSize: 13.5, height: 1.35)),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: fondo,
+        border: Border(left: BorderSide(color: color, width: 3)),
       ),
+      child: Text(texto,
+          style: const TextStyle(
+              color: AppColores.texto, fontSize: 14.5, height: 1.35)),
     );
   }
 }
@@ -301,16 +269,18 @@ class FilaDato extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Flexible(
+            flex: 1,
             child: Text(
               etiqueta,
               style: TextStyle(
-                fontSize: resaltado ? 15 : 13.5,
-                fontWeight: resaltado ? FontWeight.w800 : FontWeight.w500,
+                fontSize: resaltado ? 17 : 15,
+                fontWeight: resaltado ? FontWeight.w700 : FontWeight.w400,
                 color:
                     resaltado ? AppColores.texto : AppColores.textoSecundario,
               ),
@@ -318,13 +288,17 @@ class FilaDato extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: Text(
-              valor,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: resaltado ? 18 : 13.5,
-                fontWeight: resaltado ? FontWeight.w900 : FontWeight.w600,
-                color: colorValor ?? AppColores.texto,
+            flex: 1,
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Text(
+                valor,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: resaltado ? 18 : 15,
+                  fontWeight: resaltado ? FontWeight.w700 : FontWeight.w500,
+                  color: colorValor ?? AppColores.texto,
+                ),
               ),
             ),
           ),
@@ -334,9 +308,37 @@ class FilaDato extends StatelessWidget {
   }
 }
 
-/// Estado vacío o de error a pantalla completa.
+/// Línea punteada, como la de un ticket impreso.
+class LineaPunteada extends StatelessWidget {
+  const LineaPunteada({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final n = (c.maxWidth / 8).floor();
+          return Row(
+            children: List.generate(
+              n,
+              (_) => Expanded(
+                child: Container(
+                  height: 1,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  color: AppColores.borde,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Estado vacío o de error.
 class EstadoVacio extends StatelessWidget {
-  final IconData icono;
   final String titulo;
   final String? mensaje;
   final String? accion;
@@ -344,7 +346,6 @@ class EstadoVacio extends StatelessWidget {
 
   const EstadoVacio({
     super.key,
-    required this.icono,
     required this.titulo,
     this.mensaje,
     this.accion,
@@ -359,18 +360,10 @@ class EstadoVacio extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                  color: AppColores.naranjaSuave, shape: BoxShape.circle),
-              child: Icon(icono, size: 34, color: AppColores.naranja),
-            ),
-            const SizedBox(height: 16),
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             if (mensaje != null) ...[
               const SizedBox(height: 6),
@@ -378,17 +371,16 @@ class EstadoVacio extends StatelessWidget {
                 mensaje!,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontSize: 13.5, color: AppColores.textoSecundario),
+                    fontSize: 15, color: AppColores.textoSecundario),
               ),
             ],
             if (accion != null && onAccion != null) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               SizedBox(
-                width: 200,
-                child: OutlinedButton.icon(
+                width: 180,
+                child: OutlinedButton(
                   onPressed: onAccion,
-                  icon: const Icon(Icons.refresh, size: 18),
-                  label: Text(accion!),
+                  child: Text(accion!),
                 ),
               ),
             ],
@@ -397,13 +389,4 @@ class EstadoVacio extends StatelessWidget {
       ),
     );
   }
-}
-
-IconData iconoCategoria(String slugONombre) {
-  final s = slugONombre.toLowerCase();
-  if (s.contains('constru') || s.contains('demol')) return Icons.construction;
-  if (s.contains('carpin')) return Icons.carpenter;
-  if (s.contains('jardin')) return Icons.grass;
-  if (s.contains('pint')) return Icons.format_paint_outlined;
-  return Icons.handyman_outlined;
 }

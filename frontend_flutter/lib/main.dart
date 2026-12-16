@@ -25,21 +25,15 @@ class RentasApp extends StatelessWidget {
 
 class _Destino {
   final String etiqueta;
-  final String subtitulo;
   final IconData icono;
-  final IconData iconoActivo;
-  const _Destino(this.etiqueta, this.subtitulo, this.icono, this.iconoActivo);
+  const _Destino(this.etiqueta, this.icono);
 }
 
 const _destinos = [
-  _Destino('Recomendador', 'Te sugerimos la herramienta ideal',
-      Icons.auto_awesome_outlined, Icons.auto_awesome),
-  _Destino('Catálogo', 'Herramientas disponibles para renta',
-      Icons.handyman_outlined, Icons.handyman),
-  _Destino('Buscar Folio', 'Consulta o devuelve un apartado',
-      Icons.receipt_long_outlined, Icons.receipt_long),
-  _Destino('Asistente', 'Resuelve tus dudas al momento',
-      Icons.chat_bubble_outline, Icons.chat_bubble),
+  _Destino('Recomendador', Icons.build_outlined),
+  _Destino('Catálogo', Icons.view_list_outlined),
+  _Destino('Buscar Folio', Icons.receipt_long_outlined),
+  _Destino('Asistente', Icons.chat_bubble_outline),
 ];
 
 class MainNavigationScreen extends StatefulWidget {
@@ -63,7 +57,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final ancho = MediaQuery.sizeOf(context).width >= 900;
-    final destino = _destinos[_indice];
 
     final cuerpo = SelectionArea(
       child: IndexedStack(index: _indice, children: _pantallas),
@@ -71,39 +64,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 68,
+        toolbarHeight: 60,
         titleSpacing: 20,
-        title: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColores.naranja,
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child:
-                  const Icon(Icons.construction, color: Colors.white, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Renta de Herramientas'),
-                  Text(
-                    destino.subtitulo,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppColores.textoSecundario,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        title: const Text('Renta de Herramientas'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(3),
+          child: ColoredBox(
+            color: AppColores.naranja,
+            child: SizedBox(height: 3, width: double.infinity),
+          ),
         ),
       ),
       body: ancho
@@ -118,7 +87,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     for (final d in _destinos)
                       NavigationRailDestination(
                         icon: Icon(d.icono),
-                        selectedIcon: Icon(d.iconoActivo),
                         label: Text(d.etiqueta),
                       ),
                   ],
@@ -141,7 +109,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   for (final d in _destinos)
                     NavigationDestination(
                       icon: Icon(d.icono),
-                      selectedIcon: Icon(d.iconoActivo),
                       label: d.etiqueta,
                     ),
                 ],
