@@ -1,0 +1,441 @@
+categoria,subcategoria,intensidad,area_trabajo,duracion_dias,experiencia_usuario,herramienta_recomendada
+construccion,perforacion,ligero,interior_cerrado,1,principiante,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,exterior_abierto,1,principiante,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,interior_cerrado,1,intermedio,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,exterior_abierto,1,intermedio,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,interior_cerrado,2,principiante,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,exterior_abierto,2,principiante,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,interior_cerrado,2,intermedio,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,exterior_abierto,2,intermedio,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,interior_cerrado,1,profesional,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,exterior_abierto,1,profesional,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,interior_cerrado,2,profesional,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,exterior_abierto,2,profesional,Taladro Atornillador 12V Hogar
+construccion,perforacion,ligero,exterior_abierto,2,intermedio,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,ligero,interior_cerrado,2,profesional,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,sin_corriente,1,principiante,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,sin_corriente,2,intermedio,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,sin_corriente,2,profesional,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,sin_corriente,3,intermedio,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,sin_corriente,3,profesional,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,sin_corriente,1,intermedio,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,sin_corriente,1,principiante,Taladro Atornillador 12V Hogar
+construccion,perforacion,medio,sin_corriente,3,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,medio,interior_cerrado,3,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,interior_cerrado,4,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,interior_cerrado,4,profesional,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,interior_cerrado,5,profesional,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,interior_cerrado,2,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,interior_cerrado,2,principiante,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,interior_cerrado,1,principiante,Taladro Atornillador 12V Hogar
+construccion,perforacion,medio,interior_cerrado,5,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,medio,exterior_abierto,3,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,exterior_abierto,4,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,exterior_abierto,4,profesional,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,exterior_abierto,5,profesional,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,exterior_abierto,2,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,medio,exterior_abierto,2,principiante,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,medio,exterior_abierto,1,principiante,Taladro Atornillador 12V Hogar
+construccion,perforacion,medio,exterior_abierto,5,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,exterior_abierto,3,intermedio,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,exterior_abierto,4,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,exterior_abierto,5,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,exterior_abierto,7,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,exterior_abierto,3,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,pesado,exterior_abierto,4,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,pesado,interior_cerrado,3,intermedio,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,interior_cerrado,4,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,interior_cerrado,5,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,interior_cerrado,7,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,interior_cerrado,3,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,pesado,interior_cerrado,4,intermedio,Rotomartillo Eléctrico SDS Plus 1100W
+construccion,perforacion,pesado,sin_corriente,3,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,sin_corriente,5,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,sin_corriente,6,profesional,Rotomartillo Industrial SDS Max 1600W
+construccion,perforacion,pesado,sin_corriente,3,intermedio,Taladro Percutor Inalámbrico 20V
+construccion,perforacion,pesado,sin_corriente,2,intermedio,Taladro Percutor Inalámbrico 20V
+construccion,demolicion,ligero,interior_cerrado,1,principiante,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,exterior_abierto,1,principiante,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,interior_cerrado,1,intermedio,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,exterior_abierto,1,intermedio,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,interior_cerrado,2,principiante,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,exterior_abierto,2,principiante,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,interior_cerrado,2,intermedio,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,exterior_abierto,2,intermedio,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,interior_cerrado,1,profesional,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,exterior_abierto,1,profesional,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,interior_cerrado,2,profesional,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,exterior_abierto,2,profesional,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,ligero,exterior_abierto,2,intermedio,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,ligero,interior_cerrado,2,profesional,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,sin_corriente,1,principiante,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,sin_corriente,2,intermedio,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,sin_corriente,2,profesional,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,sin_corriente,3,intermedio,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,sin_corriente,3,profesional,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,sin_corriente,1,intermedio,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,sin_corriente,1,principiante,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,medio,sin_corriente,3,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,medio,interior_cerrado,3,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,interior_cerrado,4,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,interior_cerrado,4,profesional,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,interior_cerrado,5,profesional,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,interior_cerrado,2,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,interior_cerrado,2,principiante,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,interior_cerrado,1,principiante,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,medio,interior_cerrado,5,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,medio,exterior_abierto,3,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,exterior_abierto,4,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,exterior_abierto,4,profesional,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,exterior_abierto,5,profesional,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,exterior_abierto,2,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,medio,exterior_abierto,2,principiante,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,medio,exterior_abierto,1,principiante,Rotomartillo Cincelador Ligero 5kg
+construccion,demolicion,medio,exterior_abierto,5,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,exterior_abierto,3,intermedio,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,exterior_abierto,4,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,exterior_abierto,5,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,exterior_abierto,7,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,exterior_abierto,3,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,pesado,exterior_abierto,4,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,pesado,interior_cerrado,3,intermedio,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,interior_cerrado,4,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,interior_cerrado,5,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,interior_cerrado,7,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,interior_cerrado,3,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,pesado,interior_cerrado,4,intermedio,Martillo Demoledor Eléctrico 11kg 1500W
+construccion,demolicion,pesado,sin_corriente,3,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,sin_corriente,5,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,sin_corriente,6,profesional,Demoledor Hexagonal Industrial 30kg
+construccion,demolicion,pesado,sin_corriente,3,intermedio,Martillo Demoledor Inalámbrico 40V
+construccion,demolicion,pesado,sin_corriente,2,intermedio,Martillo Demoledor Inalámbrico 40V
+carpinteria,corte,ligero,interior_cerrado,1,principiante,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,exterior_abierto,1,principiante,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,interior_cerrado,1,intermedio,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,exterior_abierto,1,intermedio,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,interior_cerrado,2,principiante,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,exterior_abierto,2,principiante,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,interior_cerrado,2,intermedio,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,exterior_abierto,2,intermedio,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,interior_cerrado,1,profesional,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,exterior_abierto,1,profesional,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,interior_cerrado,2,profesional,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,exterior_abierto,2,profesional,Sierra Caladora 500W Hogar
+carpinteria,corte,ligero,exterior_abierto,2,intermedio,Sierra Circular Inalámbrica 20V
+carpinteria,corte,ligero,interior_cerrado,2,profesional,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,sin_corriente,1,principiante,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,sin_corriente,2,intermedio,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,sin_corriente,2,profesional,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,sin_corriente,3,intermedio,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,sin_corriente,3,profesional,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,sin_corriente,1,intermedio,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,sin_corriente,1,principiante,Sierra Caladora 500W Hogar
+carpinteria,corte,medio,sin_corriente,3,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,medio,interior_cerrado,3,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,interior_cerrado,4,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,interior_cerrado,4,profesional,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,interior_cerrado,5,profesional,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,interior_cerrado,2,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,interior_cerrado,2,principiante,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,interior_cerrado,1,principiante,Sierra Caladora 500W Hogar
+carpinteria,corte,medio,interior_cerrado,5,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,medio,exterior_abierto,3,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,exterior_abierto,4,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,exterior_abierto,4,profesional,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,exterior_abierto,5,profesional,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,exterior_abierto,2,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,medio,exterior_abierto,2,principiante,Sierra Circular Inalámbrica 20V
+carpinteria,corte,medio,exterior_abierto,1,principiante,Sierra Caladora 500W Hogar
+carpinteria,corte,medio,exterior_abierto,5,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,exterior_abierto,3,intermedio,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,exterior_abierto,4,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,exterior_abierto,5,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,exterior_abierto,7,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,exterior_abierto,3,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,pesado,exterior_abierto,4,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,pesado,interior_cerrado,3,intermedio,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,interior_cerrado,4,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,interior_cerrado,5,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,interior_cerrado,7,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,interior_cerrado,3,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,pesado,interior_cerrado,4,intermedio,Sierra Circular Eléctrica 1500W 7-1/4
+carpinteria,corte,pesado,sin_corriente,3,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,sin_corriente,5,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,sin_corriente,6,profesional,Ingleteadora Telescópica Industrial 1800W
+carpinteria,corte,pesado,sin_corriente,3,intermedio,Sierra Circular Inalámbrica 20V
+carpinteria,corte,pesado,sin_corriente,2,intermedio,Sierra Circular Inalámbrica 20V
+carpinteria,lijado,ligero,interior_cerrado,1,principiante,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,exterior_abierto,1,principiante,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,interior_cerrado,1,intermedio,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,exterior_abierto,1,intermedio,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,interior_cerrado,2,principiante,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,exterior_abierto,2,principiante,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,interior_cerrado,2,intermedio,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,exterior_abierto,2,intermedio,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,interior_cerrado,1,profesional,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,exterior_abierto,1,profesional,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,interior_cerrado,2,profesional,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,exterior_abierto,2,profesional,Lijadora Orbital 250W Hogar
+carpinteria,lijado,ligero,exterior_abierto,2,intermedio,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,ligero,interior_cerrado,2,profesional,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,sin_corriente,1,principiante,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,sin_corriente,2,intermedio,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,sin_corriente,2,profesional,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,sin_corriente,3,intermedio,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,sin_corriente,3,profesional,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,sin_corriente,1,intermedio,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,sin_corriente,1,principiante,Lijadora Orbital 250W Hogar
+carpinteria,lijado,medio,sin_corriente,3,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,medio,interior_cerrado,3,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,interior_cerrado,4,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,interior_cerrado,4,profesional,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,interior_cerrado,5,profesional,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,interior_cerrado,2,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,interior_cerrado,2,principiante,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,interior_cerrado,1,principiante,Lijadora Orbital 250W Hogar
+carpinteria,lijado,medio,interior_cerrado,5,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,medio,exterior_abierto,3,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,exterior_abierto,4,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,exterior_abierto,4,profesional,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,exterior_abierto,5,profesional,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,exterior_abierto,2,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,medio,exterior_abierto,2,principiante,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,medio,exterior_abierto,1,principiante,Lijadora Orbital 250W Hogar
+carpinteria,lijado,medio,exterior_abierto,5,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,exterior_abierto,3,intermedio,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,exterior_abierto,4,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,exterior_abierto,5,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,exterior_abierto,7,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,exterior_abierto,3,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,pesado,exterior_abierto,4,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,pesado,interior_cerrado,3,intermedio,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,interior_cerrado,4,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,interior_cerrado,5,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,interior_cerrado,7,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,interior_cerrado,3,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,pesado,interior_cerrado,4,intermedio,Lijadora de Banda Eléctrica 800W
+carpinteria,lijado,pesado,sin_corriente,3,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,sin_corriente,5,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,sin_corriente,6,profesional,Cepilladora y Lijadora Industrial 1500W
+carpinteria,lijado,pesado,sin_corriente,3,intermedio,Lijadora Roto-Orbital Inalámbrica 20V
+carpinteria,lijado,pesado,sin_corriente,2,intermedio,Lijadora Roto-Orbital Inalámbrica 20V
+jardineria,poda,ligero,interior_cerrado,1,principiante,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,exterior_abierto,1,principiante,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,interior_cerrado,1,intermedio,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,exterior_abierto,1,intermedio,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,interior_cerrado,2,principiante,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,exterior_abierto,2,principiante,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,interior_cerrado,2,intermedio,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,exterior_abierto,2,intermedio,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,interior_cerrado,1,profesional,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,exterior_abierto,1,profesional,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,interior_cerrado,2,profesional,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,exterior_abierto,2,profesional,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,ligero,exterior_abierto,2,intermedio,Cortasetos Inalámbrico 20V
+jardineria,poda,ligero,interior_cerrado,2,profesional,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,sin_corriente,1,principiante,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,sin_corriente,2,intermedio,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,sin_corriente,2,profesional,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,sin_corriente,3,intermedio,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,sin_corriente,3,profesional,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,sin_corriente,1,intermedio,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,sin_corriente,1,principiante,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,medio,sin_corriente,3,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,medio,interior_cerrado,3,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,interior_cerrado,4,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,interior_cerrado,4,profesional,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,interior_cerrado,5,profesional,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,interior_cerrado,2,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,interior_cerrado,2,principiante,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,interior_cerrado,1,principiante,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,medio,interior_cerrado,5,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,medio,exterior_abierto,3,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,exterior_abierto,4,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,exterior_abierto,4,profesional,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,exterior_abierto,5,profesional,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,exterior_abierto,2,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,medio,exterior_abierto,2,principiante,Cortasetos Inalámbrico 20V
+jardineria,poda,medio,exterior_abierto,1,principiante,Cortasetos Eléctrico Compacto 450W
+jardineria,poda,medio,exterior_abierto,5,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,exterior_abierto,3,intermedio,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,exterior_abierto,4,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,exterior_abierto,5,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,exterior_abierto,7,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,exterior_abierto,3,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,pesado,exterior_abierto,4,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,pesado,interior_cerrado,3,intermedio,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,interior_cerrado,4,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,interior_cerrado,5,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,interior_cerrado,7,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,interior_cerrado,3,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,pesado,interior_cerrado,4,intermedio,Podadora de Altura Eléctrica 800W
+jardineria,poda,pesado,sin_corriente,3,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,sin_corriente,5,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,sin_corriente,6,profesional,Podadora de Altura a Gasolina 26cc
+jardineria,poda,pesado,sin_corriente,3,intermedio,Cortasetos Inalámbrico 20V
+jardineria,poda,pesado,sin_corriente,2,intermedio,Cortasetos Inalámbrico 20V
+jardineria,cesped,ligero,interior_cerrado,1,principiante,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,exterior_abierto,1,principiante,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,interior_cerrado,1,intermedio,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,exterior_abierto,1,intermedio,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,interior_cerrado,2,principiante,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,exterior_abierto,2,principiante,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,interior_cerrado,2,intermedio,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,exterior_abierto,2,intermedio,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,interior_cerrado,1,profesional,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,exterior_abierto,1,profesional,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,interior_cerrado,2,profesional,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,exterior_abierto,2,profesional,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,ligero,exterior_abierto,2,intermedio,Podadora Inalámbrica 20V
+jardineria,cesped,ligero,interior_cerrado,2,profesional,Podadora Inalámbrica 20V
+jardineria,cesped,medio,sin_corriente,1,principiante,Podadora Inalámbrica 20V
+jardineria,cesped,medio,sin_corriente,2,intermedio,Podadora Inalámbrica 20V
+jardineria,cesped,medio,sin_corriente,2,profesional,Podadora Inalámbrica 20V
+jardineria,cesped,medio,sin_corriente,3,intermedio,Podadora Inalámbrica 20V
+jardineria,cesped,medio,sin_corriente,3,profesional,Podadora Inalámbrica 20V
+jardineria,cesped,medio,sin_corriente,1,intermedio,Podadora Inalámbrica 20V
+jardineria,cesped,medio,sin_corriente,1,principiante,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,medio,sin_corriente,3,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,medio,interior_cerrado,3,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,medio,interior_cerrado,4,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,medio,interior_cerrado,4,profesional,Podadora Eléctrica 1400W
+jardineria,cesped,medio,interior_cerrado,5,profesional,Podadora Eléctrica 1400W
+jardineria,cesped,medio,interior_cerrado,2,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,medio,interior_cerrado,2,principiante,Podadora Inalámbrica 20V
+jardineria,cesped,medio,interior_cerrado,1,principiante,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,medio,interior_cerrado,5,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,medio,exterior_abierto,3,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,medio,exterior_abierto,4,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,medio,exterior_abierto,4,profesional,Podadora Eléctrica 1400W
+jardineria,cesped,medio,exterior_abierto,5,profesional,Podadora Eléctrica 1400W
+jardineria,cesped,medio,exterior_abierto,2,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,medio,exterior_abierto,2,principiante,Podadora Inalámbrica 20V
+jardineria,cesped,medio,exterior_abierto,1,principiante,Orilladora Eléctrica Ligera 400W
+jardineria,cesped,medio,exterior_abierto,5,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,exterior_abierto,3,intermedio,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,exterior_abierto,4,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,exterior_abierto,5,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,exterior_abierto,7,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,exterior_abierto,3,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,pesado,exterior_abierto,4,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,pesado,interior_cerrado,3,intermedio,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,interior_cerrado,4,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,interior_cerrado,5,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,interior_cerrado,7,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,interior_cerrado,3,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,pesado,interior_cerrado,4,intermedio,Podadora Eléctrica 1400W
+jardineria,cesped,pesado,sin_corriente,3,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,sin_corriente,5,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,sin_corriente,6,profesional,Desbrozadora a Gasolina 43cc
+jardineria,cesped,pesado,sin_corriente,3,intermedio,Podadora Inalámbrica 20V
+jardineria,cesped,pesado,sin_corriente,2,intermedio,Podadora Inalámbrica 20V
+pintura,aplicacion,ligero,interior_cerrado,1,principiante,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,exterior_abierto,1,principiante,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,interior_cerrado,1,intermedio,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,exterior_abierto,1,intermedio,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,interior_cerrado,2,principiante,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,exterior_abierto,2,principiante,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,interior_cerrado,2,intermedio,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,exterior_abierto,2,intermedio,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,interior_cerrado,1,profesional,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,exterior_abierto,1,profesional,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,interior_cerrado,2,profesional,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,exterior_abierto,2,profesional,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,ligero,exterior_abierto,2,intermedio,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,ligero,interior_cerrado,2,profesional,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,sin_corriente,1,principiante,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,sin_corriente,2,intermedio,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,sin_corriente,2,profesional,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,sin_corriente,3,intermedio,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,sin_corriente,3,profesional,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,sin_corriente,1,intermedio,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,sin_corriente,1,principiante,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,medio,sin_corriente,3,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,medio,interior_cerrado,3,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,interior_cerrado,4,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,interior_cerrado,4,profesional,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,interior_cerrado,5,profesional,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,interior_cerrado,2,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,interior_cerrado,2,principiante,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,interior_cerrado,1,principiante,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,medio,interior_cerrado,5,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,medio,exterior_abierto,3,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,exterior_abierto,4,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,exterior_abierto,4,profesional,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,exterior_abierto,5,profesional,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,exterior_abierto,2,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,medio,exterior_abierto,2,principiante,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,medio,exterior_abierto,1,principiante,Pistola Eléctrica HVLP 500W Hogar
+pintura,aplicacion,medio,exterior_abierto,5,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,exterior_abierto,3,intermedio,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,exterior_abierto,4,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,exterior_abierto,5,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,exterior_abierto,7,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,exterior_abierto,3,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,pesado,exterior_abierto,4,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,pesado,interior_cerrado,3,intermedio,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,interior_cerrado,4,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,interior_cerrado,5,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,interior_cerrado,7,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,interior_cerrado,3,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,pesado,interior_cerrado,4,intermedio,Equipo Airless Eléctrico 900W
+pintura,aplicacion,pesado,sin_corriente,3,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,sin_corriente,5,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,sin_corriente,6,profesional,Compresor Industrial 50L + Pistola
+pintura,aplicacion,pesado,sin_corriente,3,intermedio,Pistola Airless Inalámbrica 20V
+pintura,aplicacion,pesado,sin_corriente,2,intermedio,Pistola Airless Inalámbrica 20V
+pintura,preparacion,ligero,interior_cerrado,1,principiante,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,exterior_abierto,1,principiante,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,interior_cerrado,1,intermedio,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,exterior_abierto,1,intermedio,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,interior_cerrado,2,principiante,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,exterior_abierto,2,principiante,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,interior_cerrado,2,intermedio,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,exterior_abierto,2,intermedio,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,interior_cerrado,1,profesional,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,exterior_abierto,1,profesional,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,interior_cerrado,2,profesional,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,exterior_abierto,2,profesional,Lijadora de Mano para Muros 200W
+pintura,preparacion,ligero,exterior_abierto,2,intermedio,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,ligero,interior_cerrado,2,profesional,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,sin_corriente,1,principiante,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,sin_corriente,2,intermedio,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,sin_corriente,2,profesional,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,sin_corriente,3,intermedio,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,sin_corriente,3,profesional,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,sin_corriente,1,intermedio,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,sin_corriente,1,principiante,Lijadora de Mano para Muros 200W
+pintura,preparacion,medio,sin_corriente,3,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,medio,interior_cerrado,3,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,interior_cerrado,4,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,interior_cerrado,4,profesional,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,interior_cerrado,5,profesional,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,interior_cerrado,2,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,interior_cerrado,2,principiante,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,interior_cerrado,1,principiante,Lijadora de Mano para Muros 200W
+pintura,preparacion,medio,interior_cerrado,5,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,medio,exterior_abierto,3,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,exterior_abierto,4,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,exterior_abierto,4,profesional,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,exterior_abierto,5,profesional,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,exterior_abierto,2,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,medio,exterior_abierto,2,principiante,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,medio,exterior_abierto,1,principiante,Lijadora de Mano para Muros 200W
+pintura,preparacion,medio,exterior_abierto,5,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,exterior_abierto,3,intermedio,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,exterior_abierto,4,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,exterior_abierto,5,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,exterior_abierto,7,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,exterior_abierto,3,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,pesado,exterior_abierto,4,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,pesado,interior_cerrado,3,intermedio,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,interior_cerrado,4,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,interior_cerrado,5,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,interior_cerrado,7,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,interior_cerrado,3,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,pesado,interior_cerrado,4,intermedio,Lijadora Jirafa de Tablaroca 750W
+pintura,preparacion,pesado,sin_corriente,3,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,sin_corriente,5,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,sin_corriente,6,profesional,Hidrolavadora Industrial a Gasolina 3100 PSI
+pintura,preparacion,pesado,sin_corriente,3,intermedio,Hidrolavadora Portátil Inalámbrica 20V
+pintura,preparacion,pesado,sin_corriente,2,intermedio,Hidrolavadora Portátil Inalámbrica 20V

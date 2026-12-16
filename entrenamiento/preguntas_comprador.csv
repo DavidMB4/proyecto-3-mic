@@ -1,0 +1,96 @@
+pregunta,intencion
+hola,saludo
+hola buenas,saludo
+buenos dias,saludo
+buenas tardes,saludo
+buenas noches,saludo
+hola necesito ayuda,saludo
+buen dia,saludo
+que tal,saludo
+hola como estas,saludo
+hay alguien ahi,saludo
+saludos,saludo
+buenas,saludo
+hola asistente,saludo
+que ondas,saludo
+me puedes ayudar,saludo
+que herramientas tienen,catalogo
+tienen taladros disponibles,catalogo
+me puedes mostrar el catalogo,catalogo
+que hay en renta,catalogo
+tienen rotomartillos,catalogo
+que herramientas de carpinteria tienen,catalogo
+tienen algo para pintura,catalogo
+muestrame lo que tienen,catalogo
+que tienen de jardineria,catalogo
+herramientas para construccion,catalogo
+que sierras manejan,catalogo
+tienen lijadoras en renta,catalogo
+que tienen de carpinteria,catalogo
+herramientas para pintar,catalogo
+que hay para demolicion,catalogo
+tienen podadoras o desbrozadoras,catalogo
+tienen hidrolavadoras,catalogo
+cuales herramientas manejan,catalogo
+ver inventario disponible,catalogo
+tienen stock de demoledores,catalogo
+donde esta mi renta DEM-202612-0001,rastreo_folio
+estado de mi pedido PER-202612-0002,rastreo_folio
+consultar folio COR-202612-0003,rastreo_folio
+mi renta numero LIJ-202612-0004,rastreo_folio
+busco el folio POD-202612-0005,rastreo_folio
+donde esta mi folio CES-202612-0001,rastreo_folio
+que paso con mi renta APL-202612-0002,rastreo_folio
+rastrear folio PRE-202612-0003,rastreo_folio
+como va mi apartado DEM-202612-0004,rastreo_folio
+quiero ver el estado de mi folio,rastreo_folio
+donde checo mi folio,rastreo_folio
+seguimiento de mi renta,rastreo_folio
+revisar estatus de mi apartado,rastreo_folio
+buscar mi numero de folio,rastreo_folio
+quiero rastrear un pedido,rastreo_folio
+por que me recomendaron esa herramienta,pregunta_recomendador
+como funciona el recomendador,pregunta_recomendador
+que herramienta me conviene para demoler un muro,pregunta_recomendador
+que me recomiendas para carpinteria,pregunta_recomendador
+por que me salio esa opcion y no la industrial,pregunta_recomendador
+por que cambiaron mi recomendacion por seguridad,pregunta_recomendador
+que necesito para pintar una habitacion,pregunta_recomendador
+me puedes recomendar algo para jardineria,pregunta_recomendador
+que herramienta necesito si no tengo luz ni enchufe,pregunta_recomendador
+como se decide que herramienta me dan,pregunta_recomendador
+para que sirve el recomendador,pregunta_recomendador
+por que me salio herramienta inalambrica,pregunta_recomendador
+por que no me dieron la de gasolina,pregunta_recomendador
+cual taladro me recomiendas para concreto,pregunta_recomendador
+que herramienta me sirve para obra pesada,pregunta_recomendador
+como pido una renta,como_rentar
+como puedo apartar una herramienta,como_rentar
+cuales son los pasos para rentar,como_rentar
+como se hace una renta,como_rentar
+quiero rentar una herramienta,como_rentar
+donde pido la renta,como_rentar
+como funciona el apartado de herramientas,como_rentar
+que necesito para pedir una renta,como_rentar
+donde pago y recojo la herramienta,como_rentar
+cual es el proceso para apartar y recoger,como_rentar
+como solicito un equipo en sucursal,como_rentar
+pasos para hacer mi apartado,como_rentar
+como devuelvo la herramienta,como_rentar
+donde dejo el deposito en garantia,como_rentar
+como funciona la renta en tienda,como_rentar
+quien gano el partido de ayer,fuera_dominio
+cuanto es 2 mas 2,fuera_dominio
+me puedes hacer una receta de cocina,fuera_dominio
+cual es la capital de francia,fuera_dominio
+me cuentas un chiste,fuera_dominio
+que pelicula me recomiendas ver,fuera_dominio
+como esta el clima hoy,fuera_dominio
+puedes hacer mi tarea de historia,fuera_dominio
+que es la fotosintesis,fuera_dominio
+dame la receta de un pastel,fuera_dominio
+quien fue el primer presidente,fuera_dominio
+traduce esto al ingles,fuera_dominio
+cual es el precio del dolar hoy,fuera_dominio
+me das un codigo en java,fuera_dominio
+dime los signos del zodiaco,fuera_dominio
